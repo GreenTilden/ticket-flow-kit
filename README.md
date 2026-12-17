@@ -233,6 +233,17 @@ Generated pages (`lab/`, `site/`) escape every string that comes from a ticket o
 
 Artifacts in `integrations/` are JSON in an invented format, `tfk-flow/1`. Each step has an `id`, an `action` (`trigger`, `fetch`, `transform`, `branch`, `write`, `notify`), optional `inputs`, `outputs`, and text `params`, `next` links (a step id, or `{"to": id, "when": "condition"}` on a branch), and an error policy: `{"policy": "retry", "retries": 3}`, `{"policy": "skip"}`, or `{"policy": "halt"}`. A text field can pull a value from an earlier step with a reference written `{{step_id.field}}`.
 
+## Known limits
+
+These are open today. None of the sample tickets hits them.
+
+- **Tested on Python 3.11 only.** The code uses nothing newer than 3.8 syntax, but no older version has run the tests.
+- **The timeline check has gaps.** It judges a ticket's body text by that ticket's last dated row, so a Problem section that cites a later ticket still passes. It also doesn't flag a ticket id that matches nothing, state rows out of order, a close date before the open date, or an action item filed against a closed ticket.
+- **The secret check covers nine credential shapes.** It misses short passwords and webhook URLs. A pass means none of those nine were found.
+- **Image copying goes by file extension.** The site builder skips SVG files in a ticket's `sources/` folder, but an SVG saved with a `.png` name is copied.
+- **Cycle time needs a date.** A done ticket with no "done" row and no `closed:` date shows as open.
+- **TKT-108's state history is incomplete.** It has analysis entries, and its state never leaves "open".
+
 ## Why I built it
 
 When you work a client's queue alone, the client's tracker records what was asked and when it closed, not why the fix is right. I keep my own copy so that weeks later I can answer "how do you know?" with the check I ran, and so the next ticket starts from what the last one taught me. The client's tracker stays the official record; this copy holds enough context to defend the work. This repo is a clean-room rebuild of that habit with invented data.
