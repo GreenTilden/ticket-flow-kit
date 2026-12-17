@@ -81,9 +81,13 @@ def split_sections(body):
     return out
 
 
+UNCLOSED_COMMENT_RE = re.compile(r"<!--.*\Z", re.S)
+
+
 def section_has_content(text):
-    """A section counts as written when something is left after removing comments."""
-    return bool(COMMENT_RE.sub("", text or "").strip())
+    """A section counts as written when something is left after removing comments.
+    An unclosed '<!--' hides the rest of the section in a rendered page, so it counts as a comment."""
+    return bool(UNCLOSED_COMMENT_RE.sub("", COMMENT_RE.sub("", text or "")).strip())
 
 
 def _check_date(value, key, source):

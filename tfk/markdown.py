@@ -33,8 +33,16 @@ def slug(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
+def _unsafe_chars(url):
+    """Browsers read a backslash as a slash, so '/\\host' and '\\\\host' reach another host.
+    Control characters and spaces can hide a scheme. Refuse all of them."""
+    return "\\" in url or any(ord(c) < 33 or ord(c) == 127 for c in url)
+
+
 def _rewrite(url):
     """Return a safe href, or None. Relative .md links become .html."""
+    if _unsafe_chars(url):
+        return None
     try:
         parts = urlsplit(url)
     except ValueError:
@@ -50,6 +58,8 @@ def _rewrite(url):
 
 
 def _is_relative(url):
+    if _unsafe_chars(url):
+        return False
     try:
         parts = urlsplit(url)
     except ValueError:

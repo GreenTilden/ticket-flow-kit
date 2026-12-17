@@ -10,6 +10,7 @@ import re
 import subprocess
 
 from . import index as indexmod
+from . import retros as retromod
 from .result import COULD_NOT_CHECK, FAIL, PASS, UsageError
 from .tickets import ticket_dirs
 
@@ -17,15 +18,19 @@ SKIP_DIRS = {".git", "site", "out", "__pycache__"}
 TEXT_EXT = {".md", ".json", ".py", ".txt", ".html", ".svg", ".yml", ".yaml", ".cfg", ".toml", ".ini", ".sh", ""}
 
 # Shapes of real credentials. Each is specific enough that prose rarely trips it.
+# This is a shape list, not a secret detector: a pass means none of these shapes, not no secrets.
 SECRET_PATTERNS = [
     ("private key block", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
     ("cloud access key id", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
-    ("code-host token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{30,}\b")),
+    ("code-host token", re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|glpat-[A-Za-z0-9_-]{20,})")),
     ("chat bot token", re.compile(r"\bxox[abpr]-[A-Za-z0-9-]{10,}")),
-    ("api secret key", re.compile(r"\bsk-[A-Za-z0-9]{20,}\b")),
-    ("bearer token", re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/-]{20,}")),
+    ("api secret key", re.compile(r"\b(?:sk-[A-Za-z0-9]{20,}|[sr]k_(?:live|test)_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{35})")),
+    ("bearer or basic credential", re.compile(r"(?i)\b(?:bearer|basic)\s+[A-Za-z0-9._~+/-]{20,}=*")),
+    ("signed web token", re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")),
+    ("password in a URL", re.compile(r"\b[a-z][a-z0-9+.-]*://[^/\s:@]+:[^/\s@]{6,}@")),
     ("assigned secret", re.compile(
-        r"(?i)\b(?:api[_-]?key|secret|token|passw(?:or)?d)\b[\"']?\s*[:=]\s*[\"']?[A-Za-z0-9_./+=-]{16,}")),
+        r"(?i)(?<![A-Za-z0-9])[A-Za-z0-9_-]*(?:api[_-]?key|secret|token|passw(?:or)?d)[A-Za-z0-9_-]*"
+        r"[\"']?\s*[:=]\s*[\"']?[A-Za-z0-9_./+=~-]{16,}")),
 ]
 DIAGRAM_RE = re.compile(r"!\[[^\]]*\]\([^)]+\)")
 IN_WORDS_RE = re.compile(r"^(\*\*)?In words:(\*\*)?")
@@ -134,7 +139,8 @@ def check_secrets(root):
                     ev.append(f"{rel} line {n}: looks like a {name}. Remove it and rotate it if it was real.")
     if not scanned:
         return COULD_NOT_CHECK, [f"no text files to scan ({how})."]
-    return (FAIL if ev else PASS), ev or [f"{scanned} text files scanned ({how}), no credential shapes."]
+    return (FAIL if ev else PASS), ev or [f"{scanned} text files scanned ({how}) for {len(SECRET_PATTERNS)} shapes; none found. "
+                                          "A pass is not proof that no secret is present."]
 
 
 def check_lessons_have_retros(root):
@@ -152,6 +158,14 @@ def check_lessons_have_retros(root):
             ev.append(f"{r['id']}: pattern tags with no retro. Tags come only from a retro.")
         if r["lesson"] == indexmod.NO_RETRO and has_retro:
             ev.append(f"{r['id']}: retros/{r['id']}.md exists, but the index says no retro yet. Run `q index`.")
+        if r["lesson"] != indexmod.NO_RETRO and has_retro:
+            retro = retromod.load(root, r["id"])
+            if r["lesson"] != f"[{indexmod._cell(retro.lesson)}](../retros/{r['id']}.md)":
+                ev.append(f"{r['id']}: the index lesson differs from the lesson in retros/{r['id']}.md. Run `q index`.")
+            extra = [t for t in r["tags"] if t not in retro.patterns]
+            if extra:
+                ev.append(f"{r['id']}: tag(s) {', '.join(extra)} in the index, but the retro does not name them. "
+                          "Tags come only from a retro. Run `q index`.")
     with_lessons = sum(1 for r in rows if r["lesson"] != indexmod.NO_RETRO)
     return (FAIL if ev else PASS), ev or [f"{with_lessons} lessons, each backed by a retro file."]
 
@@ -160,8 +174,8 @@ CHECKS = (
     ("every ticket folder has an index row", check_index_rows),
     ("pattern tags and PATTERNS.md sections match", check_pattern_anchors),
     ("every drawing has an 'In words:' block", check_in_words),
-    ("no credential-shaped strings in tracked files", check_secrets),
-    ("no lesson in the index without a retro", check_lessons_have_retros),
+    ("none of nine common credential shapes in tracked files", check_secrets),
+    ("every index lesson and tag comes from a retro", check_lessons_have_retros),
 )
 
 

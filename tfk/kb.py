@@ -24,6 +24,7 @@ from html import escape
 from . import index as indexmod
 from . import markdown
 from . import retros as retromod
+from .result import UsageError
 from .tickets import load_all
 
 CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"
@@ -108,8 +109,11 @@ def last_touched(root, ids, now=None):
 def dashboard(root, now=None):
     items = load_all(root)
     by_id = {t.id: t for t in items}
-    with open(os.path.join(root, "tickets", "INDEX.md"), encoding="utf-8") as fh:
-        rows = indexmod.parse_index(fh.read())
+    try:
+        with open(os.path.join(root, "tickets", "INDEX.md"), encoding="utf-8") as fh:
+            rows = indexmod.parse_index(fh.read())
+    except FileNotFoundError:
+        raise UsageError("tickets/INDEX.md is missing. Restore it from git, then run `q index`.") from None
     out = ["<h1>Where you left off</h1>"]
     tid, cls, text = last_touched(root, [t.id for t in items], now)
     out.append('<div class="card">')

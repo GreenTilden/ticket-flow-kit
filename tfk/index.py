@@ -58,7 +58,7 @@ def index_table(root):
         else:
             lesson, tags = NO_RETRO, ""
         rows.append(
-            f"| [{t.id}]({t.id}/ticket.md) | {_cell(t.title)} | {t.client or '-'} | {t.status} | {t.opened} "
+            f"| [{t.id}]({t.id}/ticket.md) | {_cell(t.title)} | {_cell(t.client) or '-'} | {t.status} | {t.opened} "
             f"| {t.closed or '-'} | {lesson} | {tags} |"
         )
     return "\n".join(rows) + "\n"

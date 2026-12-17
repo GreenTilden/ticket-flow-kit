@@ -44,6 +44,8 @@ th{font-size:12px;text-transform:uppercase;color:#666;letter-spacing:.5px}
 
 def safe_href(url):
     """Return url if it is an absolute http(s) URL, else None."""
+    if "\\" in (url or "").strip():
+        return None
     try:
         parts = urlsplit((url or "").strip())
     except ValueError:

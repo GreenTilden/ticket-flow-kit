@@ -29,7 +29,7 @@ python3 -m unittest discover -s tests
 ```
 
 ```
-Ran 53 tests
+Ran 67 tests
 OK
 ```
 
@@ -164,16 +164,16 @@ $ bin/q audit
    3 tags, each with a section, and no extra sections.
 3. pass            every drawing has an 'In words:' block
    3 drawings, each followed by 'In words:'.
-4. pass            no credential-shaped strings in tracked files
-   80 text files scanned (git ls-files), no credential shapes.
-5. pass            no lesson in the index without a retro
+4. pass            none of nine common credential shapes in tracked files
+   81 text files scanned (git ls-files) for 9 shapes; none found. A pass is not proof that no secret is present.
+5. pass            every index lesson and tag comes from a retro
    5 lessons, each backed by a retro file.
 
 overall: pass. This is a report; it blocks nothing.
 (exit 0)
 ```
 
-Build the local site and open `site/index.html`:
+Build the local site and open `site/index.html`. A second run writes only pages that changed, so its counts differ:
 
 ```
 $ bin/q kb
