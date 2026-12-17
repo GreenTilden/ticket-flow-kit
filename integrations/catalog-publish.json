@@ -1,0 +1,62 @@
+{
+  "format": "tfk-flow/1",
+  "name": "catalog-publish",
+  "title": "Catalog publish",
+  "steps": [
+    {
+      "id": "schedule",
+      "action": "trigger",
+      "label": "Every hour",
+      "next": [
+        "fetch_catalog"
+      ],
+      "on_error": {
+        "policy": "halt"
+      }
+    },
+    {
+      "id": "fetch_catalog",
+      "action": "fetch",
+      "label": "Get changed products",
+      "outputs": [
+        "products"
+      ],
+      "next": [
+        "to_storefront"
+      ],
+      "on_error": {
+        "policy": "retry",
+        "retries": 2
+      }
+    },
+    {
+      "id": "to_storefront",
+      "action": "transform",
+      "label": "Shape for storefront",
+      "inputs": [
+        "products"
+      ],
+      "outputs": [
+        "listings"
+      ],
+      "next": [
+        "write_storefront"
+      ],
+      "on_error": {
+        "policy": "halt"
+      }
+    },
+    {
+      "id": "write_storefront",
+      "action": "write",
+      "label": "Publish listings",
+      "inputs": [
+        "listings"
+      ],
+      "next": [],
+      "on_error": {
+        "policy": "halt"
+      }
+    }
+  ]
+}

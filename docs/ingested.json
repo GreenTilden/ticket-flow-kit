@@ -1,0 +1,1862 @@
+{
+ "conflicts": [
+  {
+   "declared": "3",
+   "declared_source": "integrations/invoice-approval.json",
+   "kind": "declared-vs-observed",
+   "observed": "5",
+   "observed_source": "tickets/TKT-108/ticket.md",
+   "p": "step.retries",
+   "s": "step:invoice-approval/fetch_po"
+  }
+ ],
+ "facts": [
+  {
+   "mode": "derived",
+   "o": "trigger[halt] -> fetch[retry] -> transform[halt]",
+   "p": "flow.shape",
+   "s": "flow:catalog-publish",
+   "source": "q shapes"
+  },
+  {
+   "mode": "declared",
+   "o": "step:catalog-publish/fetch_catalog",
+   "p": "flow.step",
+   "s": "flow:catalog-publish",
+   "source": "integrations/catalog-publish.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:catalog-publish/schedule",
+   "p": "flow.step",
+   "s": "flow:catalog-publish",
+   "source": "integrations/catalog-publish.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:catalog-publish/to_storefront",
+   "p": "flow.step",
+   "s": "flow:catalog-publish",
+   "source": "integrations/catalog-publish.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:catalog-publish/write_storefront",
+   "p": "flow.step",
+   "s": "flow:catalog-publish",
+   "source": "integrations/catalog-publish.json"
+  },
+  {
+   "mode": "derived",
+   "o": "4",
+   "p": "flow.step_count",
+   "s": "flow:catalog-publish",
+   "source": "integrations/catalog-publish.json"
+  },
+  {
+   "mode": "derived",
+   "o": "ticket:TKT-105",
+   "p": "flow.ticket",
+   "s": "flow:catalog-publish",
+   "source": "tickets/TKT-105/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "Catalog publish",
+   "p": "flow.title",
+   "s": "flow:catalog-publish",
+   "source": "integrations/catalog-publish.json"
+  },
+  {
+   "mode": "derived",
+   "o": "fetch[retry] -> transform[halt] -> branch[halt]",
+   "p": "flow.shape",
+   "s": "flow:inventory-reconcile",
+   "source": "q shapes"
+  },
+  {
+   "mode": "declared",
+   "o": "step:inventory-reconcile/diff_counts",
+   "p": "flow.step",
+   "s": "flow:inventory-reconcile",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:inventory-reconcile/fetch_book",
+   "p": "flow.step",
+   "s": "flow:inventory-reconcile",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:inventory-reconcile/fetch_counts",
+   "p": "flow.step",
+   "s": "flow:inventory-reconcile",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:inventory-reconcile/nightly",
+   "p": "flow.step",
+   "s": "flow:inventory-reconcile",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:inventory-reconcile/notify_ops",
+   "p": "flow.step",
+   "s": "flow:inventory-reconcile",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:inventory-reconcile/over_tolerance",
+   "p": "flow.step",
+   "s": "flow:inventory-reconcile",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:inventory-reconcile/write_adjustments",
+   "p": "flow.step",
+   "s": "flow:inventory-reconcile",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "derived",
+   "o": "7",
+   "p": "flow.step_count",
+   "s": "flow:inventory-reconcile",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "derived",
+   "o": "ticket:TKT-103",
+   "p": "flow.ticket",
+   "s": "flow:inventory-reconcile",
+   "source": "tickets/TKT-103/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "Nightly inventory reconcile",
+   "p": "flow.title",
+   "s": "flow:inventory-reconcile",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "derived",
+   "o": "fetch[retry] -> transform[halt] -> branch[halt]",
+   "p": "flow.shape",
+   "s": "flow:invoice-approval",
+   "source": "q shapes"
+  },
+  {
+   "mode": "derived",
+   "o": "trigger[halt] -> fetch[retry] -> transform[halt]",
+   "p": "flow.shape",
+   "s": "flow:invoice-approval",
+   "source": "q shapes"
+  },
+  {
+   "mode": "declared",
+   "o": "step:invoice-approval/fetch_po",
+   "p": "flow.step",
+   "s": "flow:invoice-approval",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:invoice-approval/invoice_received",
+   "p": "flow.step",
+   "s": "flow:invoice-approval",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:invoice-approval/match_lines",
+   "p": "flow.step",
+   "s": "flow:invoice-approval",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:invoice-approval/notify_ap",
+   "p": "flow.step",
+   "s": "flow:invoice-approval",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:invoice-approval/notify_approver",
+   "p": "flow.step",
+   "s": "flow:invoice-approval",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:invoice-approval/route",
+   "p": "flow.step",
+   "s": "flow:invoice-approval",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:invoice-approval/write_approved",
+   "p": "flow.step",
+   "s": "flow:invoice-approval",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "derived",
+   "o": "7",
+   "p": "flow.step_count",
+   "s": "flow:invoice-approval",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "derived",
+   "o": "ticket:TKT-106",
+   "p": "flow.ticket",
+   "s": "flow:invoice-approval",
+   "source": "tickets/TKT-106/ticket.md"
+  },
+  {
+   "mode": "derived",
+   "o": "ticket:TKT-107",
+   "p": "flow.ticket",
+   "s": "flow:invoice-approval",
+   "source": "tickets/TKT-107/ticket.md"
+  },
+  {
+   "mode": "derived",
+   "o": "ticket:TKT-108",
+   "p": "flow.ticket",
+   "s": "flow:invoice-approval",
+   "source": "tickets/TKT-108/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "Invoice approval routing",
+   "p": "flow.title",
+   "s": "flow:invoice-approval",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "derived",
+   "o": "fetch[retry] -> transform[halt] -> write[retry] -> notify[skip]",
+   "p": "flow.shape",
+   "s": "flow:order-sync",
+   "source": "q shapes"
+  },
+  {
+   "mode": "derived",
+   "o": "trigger[halt] -> fetch[retry] -> transform[halt]",
+   "p": "flow.shape",
+   "s": "flow:order-sync",
+   "source": "q shapes"
+  },
+  {
+   "mode": "derived",
+   "o": "trigger[halt] -> fetch[retry] -> transform[halt] -> write[retry] -> notify[skip]",
+   "p": "flow.shape",
+   "s": "flow:order-sync",
+   "source": "q shapes"
+  },
+  {
+   "mode": "declared",
+   "o": "step:order-sync/fetch_order",
+   "p": "flow.step",
+   "s": "flow:order-sync",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:order-sync/map_to_warehouse",
+   "p": "flow.step",
+   "s": "flow:order-sync",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:order-sync/new_order",
+   "p": "flow.step",
+   "s": "flow:order-sync",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:order-sync/notify_sales",
+   "p": "flow.step",
+   "s": "flow:order-sync",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:order-sync/write_order",
+   "p": "flow.step",
+   "s": "flow:order-sync",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "derived",
+   "o": "5",
+   "p": "flow.step_count",
+   "s": "flow:order-sync",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "derived",
+   "o": "ticket:TKT-104",
+   "p": "flow.ticket",
+   "s": "flow:order-sync",
+   "source": "tickets/TKT-104/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "Order sync: storefront to warehouse",
+   "p": "flow.title",
+   "s": "flow:order-sync",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "derived",
+   "o": "fetch[retry] -> transform[halt] -> write[retry] -> notify[skip]",
+   "p": "flow.shape",
+   "s": "flow:return-label",
+   "source": "q shapes"
+  },
+  {
+   "mode": "derived",
+   "o": "trigger[halt] -> fetch[retry] -> transform[halt]",
+   "p": "flow.shape",
+   "s": "flow:return-label",
+   "source": "q shapes"
+  },
+  {
+   "mode": "derived",
+   "o": "trigger[halt] -> fetch[retry] -> transform[halt] -> write[retry] -> notify[skip]",
+   "p": "flow.shape",
+   "s": "flow:return-label",
+   "source": "q shapes"
+  },
+  {
+   "mode": "declared",
+   "o": "step:return-label/build_label",
+   "p": "flow.step",
+   "s": "flow:return-label",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:return-label/email_customer",
+   "p": "flow.step",
+   "s": "flow:return-label",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:return-label/fetch_order",
+   "p": "flow.step",
+   "s": "flow:return-label",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:return-label/return_requested",
+   "p": "flow.step",
+   "s": "flow:return-label",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:return-label/write_label",
+   "p": "flow.step",
+   "s": "flow:return-label",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "derived",
+   "o": "5",
+   "p": "flow.step_count",
+   "s": "flow:return-label",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "derived",
+   "o": "ticket:TKT-101",
+   "p": "flow.ticket",
+   "s": "flow:return-label",
+   "source": "tickets/TKT-101/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "Return label",
+   "p": "flow.title",
+   "s": "flow:return-label",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "derived",
+   "o": "fetch[retry] -> transform[halt] -> write[retry] -> notify[skip]",
+   "p": "flow.shape",
+   "s": "flow:vendor-onboarding",
+   "source": "q shapes"
+  },
+  {
+   "mode": "declared",
+   "o": "step:vendor-onboarding/check_complete",
+   "p": "flow.step",
+   "s": "flow:vendor-onboarding",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:vendor-onboarding/fetch_registry",
+   "p": "flow.step",
+   "s": "flow:vendor-onboarding",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:vendor-onboarding/form_submitted",
+   "p": "flow.step",
+   "s": "flow:vendor-onboarding",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:vendor-onboarding/normalize",
+   "p": "flow.step",
+   "s": "flow:vendor-onboarding",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:vendor-onboarding/notify_buyer",
+   "p": "flow.step",
+   "s": "flow:vendor-onboarding",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:vendor-onboarding/notify_requester",
+   "p": "flow.step",
+   "s": "flow:vendor-onboarding",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:vendor-onboarding/write_vendor",
+   "p": "flow.step",
+   "s": "flow:vendor-onboarding",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "derived",
+   "o": "7",
+   "p": "flow.step_count",
+   "s": "flow:vendor-onboarding",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "derived",
+   "o": "ticket:TKT-102",
+   "p": "flow.ticket",
+   "s": "flow:vendor-onboarding",
+   "source": "tickets/TKT-102/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "Vendor onboarding",
+   "p": "flow.title",
+   "s": "flow:vendor-onboarding",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "fetch",
+   "p": "step.action",
+   "s": "step:catalog-publish/fetch_catalog",
+   "source": "integrations/catalog-publish.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:catalog-publish/to_storefront",
+   "p": "step.next",
+   "s": "step:catalog-publish/fetch_catalog",
+   "source": "integrations/catalog-publish.json"
+  },
+  {
+   "mode": "declared",
+   "o": "retry",
+   "p": "step.on_error",
+   "s": "step:catalog-publish/fetch_catalog",
+   "source": "integrations/catalog-publish.json"
+  },
+  {
+   "mode": "declared",
+   "o": "2",
+   "p": "step.retries",
+   "s": "step:catalog-publish/fetch_catalog",
+   "source": "integrations/catalog-publish.json"
+  },
+  {
+   "mode": "declared",
+   "o": "trigger",
+   "p": "step.action",
+   "s": "step:catalog-publish/schedule",
+   "source": "integrations/catalog-publish.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:catalog-publish/fetch_catalog",
+   "p": "step.next",
+   "s": "step:catalog-publish/schedule",
+   "source": "integrations/catalog-publish.json"
+  },
+  {
+   "mode": "declared",
+   "o": "halt",
+   "p": "step.on_error",
+   "s": "step:catalog-publish/schedule",
+   "source": "integrations/catalog-publish.json"
+  },
+  {
+   "mode": "declared",
+   "o": "0",
+   "p": "step.retries",
+   "s": "step:catalog-publish/schedule",
+   "source": "integrations/catalog-publish.json"
+  },
+  {
+   "mode": "declared",
+   "o": "transform",
+   "p": "step.action",
+   "s": "step:catalog-publish/to_storefront",
+   "source": "integrations/catalog-publish.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:catalog-publish/write_storefront",
+   "p": "step.next",
+   "s": "step:catalog-publish/to_storefront",
+   "source": "integrations/catalog-publish.json"
+  },
+  {
+   "mode": "declared",
+   "o": "halt",
+   "p": "step.on_error",
+   "s": "step:catalog-publish/to_storefront",
+   "source": "integrations/catalog-publish.json"
+  },
+  {
+   "mode": "declared",
+   "o": "0",
+   "p": "step.retries",
+   "s": "step:catalog-publish/to_storefront",
+   "source": "integrations/catalog-publish.json"
+  },
+  {
+   "mode": "declared",
+   "o": "write",
+   "p": "step.action",
+   "s": "step:catalog-publish/write_storefront",
+   "source": "integrations/catalog-publish.json"
+  },
+  {
+   "mode": "declared",
+   "o": "halt",
+   "p": "step.on_error",
+   "s": "step:catalog-publish/write_storefront",
+   "source": "integrations/catalog-publish.json"
+  },
+  {
+   "mode": "declared",
+   "o": "0",
+   "p": "step.retries",
+   "s": "step:catalog-publish/write_storefront",
+   "source": "integrations/catalog-publish.json"
+  },
+  {
+   "mode": "declared",
+   "o": "transform",
+   "p": "step.action",
+   "s": "step:inventory-reconcile/diff_counts",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:inventory-reconcile/over_tolerance",
+   "p": "step.next",
+   "s": "step:inventory-reconcile/diff_counts",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "halt",
+   "p": "step.on_error",
+   "s": "step:inventory-reconcile/diff_counts",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "0",
+   "p": "step.retries",
+   "s": "step:inventory-reconcile/diff_counts",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "fetch",
+   "p": "step.action",
+   "s": "step:inventory-reconcile/fetch_book",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:inventory-reconcile/diff_counts",
+   "p": "step.next",
+   "s": "step:inventory-reconcile/fetch_book",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "retry",
+   "p": "step.on_error",
+   "s": "step:inventory-reconcile/fetch_book",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "3",
+   "p": "step.retries",
+   "s": "step:inventory-reconcile/fetch_book",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "fetch",
+   "p": "step.action",
+   "s": "step:inventory-reconcile/fetch_counts",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:inventory-reconcile/fetch_book",
+   "p": "step.next",
+   "s": "step:inventory-reconcile/fetch_counts",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "retry",
+   "p": "step.on_error",
+   "s": "step:inventory-reconcile/fetch_counts",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "3",
+   "p": "step.retries",
+   "s": "step:inventory-reconcile/fetch_counts",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "trigger",
+   "p": "step.action",
+   "s": "step:inventory-reconcile/nightly",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:inventory-reconcile/fetch_counts",
+   "p": "step.next",
+   "s": "step:inventory-reconcile/nightly",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "halt",
+   "p": "step.on_error",
+   "s": "step:inventory-reconcile/nightly",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "0",
+   "p": "step.retries",
+   "s": "step:inventory-reconcile/nightly",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "notify",
+   "p": "step.action",
+   "s": "step:inventory-reconcile/notify_ops",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "skip",
+   "p": "step.on_error",
+   "s": "step:inventory-reconcile/notify_ops",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "0",
+   "p": "step.retries",
+   "s": "step:inventory-reconcile/notify_ops",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "branch",
+   "p": "step.action",
+   "s": "step:inventory-reconcile/over_tolerance",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:inventory-reconcile/notify_ops",
+   "p": "step.next",
+   "s": "step:inventory-reconcile/over_tolerance",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:inventory-reconcile/write_adjustments",
+   "p": "step.next",
+   "s": "step:inventory-reconcile/over_tolerance",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "halt",
+   "p": "step.on_error",
+   "s": "step:inventory-reconcile/over_tolerance",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "0",
+   "p": "step.retries",
+   "s": "step:inventory-reconcile/over_tolerance",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "write",
+   "p": "step.action",
+   "s": "step:inventory-reconcile/write_adjustments",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:inventory-reconcile/notify_ops",
+   "p": "step.next",
+   "s": "step:inventory-reconcile/write_adjustments",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "halt",
+   "p": "step.on_error",
+   "s": "step:inventory-reconcile/write_adjustments",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "0",
+   "p": "step.retries",
+   "s": "step:inventory-reconcile/write_adjustments",
+   "source": "integrations/inventory-reconcile.json"
+  },
+  {
+   "mode": "declared",
+   "o": "fetch",
+   "p": "step.action",
+   "s": "step:invoice-approval/fetch_po",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:invoice-approval/match_lines",
+   "p": "step.next",
+   "s": "step:invoice-approval/fetch_po",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "retry",
+   "p": "step.on_error",
+   "s": "step:invoice-approval/fetch_po",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "3",
+   "p": "step.retries",
+   "s": "step:invoice-approval/fetch_po",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "observed",
+   "o": "5",
+   "p": "step.retries",
+   "s": "step:invoice-approval/fetch_po",
+   "source": "tickets/TKT-108/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "trigger",
+   "p": "step.action",
+   "s": "step:invoice-approval/invoice_received",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:invoice-approval/fetch_po",
+   "p": "step.next",
+   "s": "step:invoice-approval/invoice_received",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "halt",
+   "p": "step.on_error",
+   "s": "step:invoice-approval/invoice_received",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "0",
+   "p": "step.retries",
+   "s": "step:invoice-approval/invoice_received",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "transform",
+   "p": "step.action",
+   "s": "step:invoice-approval/match_lines",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:invoice-approval/route",
+   "p": "step.next",
+   "s": "step:invoice-approval/match_lines",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "halt",
+   "p": "step.on_error",
+   "s": "step:invoice-approval/match_lines",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "0",
+   "p": "step.retries",
+   "s": "step:invoice-approval/match_lines",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "notify",
+   "p": "step.action",
+   "s": "step:invoice-approval/notify_ap",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "skip",
+   "p": "step.on_error",
+   "s": "step:invoice-approval/notify_ap",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "0",
+   "p": "step.retries",
+   "s": "step:invoice-approval/notify_ap",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "notify",
+   "p": "step.action",
+   "s": "step:invoice-approval/notify_approver",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "retry",
+   "p": "step.on_error",
+   "s": "step:invoice-approval/notify_approver",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "2",
+   "p": "step.retries",
+   "s": "step:invoice-approval/notify_approver",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "branch",
+   "p": "step.action",
+   "s": "step:invoice-approval/route",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:invoice-approval/notify_approver",
+   "p": "step.next",
+   "s": "step:invoice-approval/route",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:invoice-approval/write_approved",
+   "p": "step.next",
+   "s": "step:invoice-approval/route",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "halt",
+   "p": "step.on_error",
+   "s": "step:invoice-approval/route",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "0",
+   "p": "step.retries",
+   "s": "step:invoice-approval/route",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "write",
+   "p": "step.action",
+   "s": "step:invoice-approval/write_approved",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:invoice-approval/notify_ap",
+   "p": "step.next",
+   "s": "step:invoice-approval/write_approved",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "retry",
+   "p": "step.on_error",
+   "s": "step:invoice-approval/write_approved",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "3",
+   "p": "step.retries",
+   "s": "step:invoice-approval/write_approved",
+   "source": "integrations/invoice-approval.json"
+  },
+  {
+   "mode": "declared",
+   "o": "fetch",
+   "p": "step.action",
+   "s": "step:order-sync/fetch_order",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:order-sync/map_to_warehouse",
+   "p": "step.next",
+   "s": "step:order-sync/fetch_order",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "declared",
+   "o": "retry",
+   "p": "step.on_error",
+   "s": "step:order-sync/fetch_order",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "declared",
+   "o": "3",
+   "p": "step.retries",
+   "s": "step:order-sync/fetch_order",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "declared",
+   "o": "transform",
+   "p": "step.action",
+   "s": "step:order-sync/map_to_warehouse",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:order-sync/write_order",
+   "p": "step.next",
+   "s": "step:order-sync/map_to_warehouse",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "declared",
+   "o": "halt",
+   "p": "step.on_error",
+   "s": "step:order-sync/map_to_warehouse",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "declared",
+   "o": "0",
+   "p": "step.retries",
+   "s": "step:order-sync/map_to_warehouse",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "declared",
+   "o": "trigger",
+   "p": "step.action",
+   "s": "step:order-sync/new_order",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:order-sync/fetch_order",
+   "p": "step.next",
+   "s": "step:order-sync/new_order",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "declared",
+   "o": "halt",
+   "p": "step.on_error",
+   "s": "step:order-sync/new_order",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "declared",
+   "o": "0",
+   "p": "step.retries",
+   "s": "step:order-sync/new_order",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "declared",
+   "o": "notify",
+   "p": "step.action",
+   "s": "step:order-sync/notify_sales",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "declared",
+   "o": "skip",
+   "p": "step.on_error",
+   "s": "step:order-sync/notify_sales",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "declared",
+   "o": "0",
+   "p": "step.retries",
+   "s": "step:order-sync/notify_sales",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "declared",
+   "o": "write",
+   "p": "step.action",
+   "s": "step:order-sync/write_order",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:order-sync/notify_sales",
+   "p": "step.next",
+   "s": "step:order-sync/write_order",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "declared",
+   "o": "retry",
+   "p": "step.on_error",
+   "s": "step:order-sync/write_order",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "declared",
+   "o": "3",
+   "p": "step.retries",
+   "s": "step:order-sync/write_order",
+   "source": "integrations/order-sync.json"
+  },
+  {
+   "mode": "observed",
+   "o": "3",
+   "p": "step.retries",
+   "s": "step:order-sync/write_order",
+   "source": "tickets/TKT-104/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "transform",
+   "p": "step.action",
+   "s": "step:return-label/build_label",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:return-label/write_label",
+   "p": "step.next",
+   "s": "step:return-label/build_label",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "declared",
+   "o": "halt",
+   "p": "step.on_error",
+   "s": "step:return-label/build_label",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "declared",
+   "o": "0",
+   "p": "step.retries",
+   "s": "step:return-label/build_label",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "declared",
+   "o": "notify",
+   "p": "step.action",
+   "s": "step:return-label/email_customer",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "declared",
+   "o": "skip",
+   "p": "step.on_error",
+   "s": "step:return-label/email_customer",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "declared",
+   "o": "0",
+   "p": "step.retries",
+   "s": "step:return-label/email_customer",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "declared",
+   "o": "fetch",
+   "p": "step.action",
+   "s": "step:return-label/fetch_order",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:return-label/build_label",
+   "p": "step.next",
+   "s": "step:return-label/fetch_order",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "declared",
+   "o": "retry",
+   "p": "step.on_error",
+   "s": "step:return-label/fetch_order",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "declared",
+   "o": "2",
+   "p": "step.retries",
+   "s": "step:return-label/fetch_order",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "declared",
+   "o": "trigger",
+   "p": "step.action",
+   "s": "step:return-label/return_requested",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:return-label/fetch_order",
+   "p": "step.next",
+   "s": "step:return-label/return_requested",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "declared",
+   "o": "halt",
+   "p": "step.on_error",
+   "s": "step:return-label/return_requested",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "declared",
+   "o": "0",
+   "p": "step.retries",
+   "s": "step:return-label/return_requested",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "declared",
+   "o": "write",
+   "p": "step.action",
+   "s": "step:return-label/write_label",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:return-label/email_customer",
+   "p": "step.next",
+   "s": "step:return-label/write_label",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "declared",
+   "o": "retry",
+   "p": "step.on_error",
+   "s": "step:return-label/write_label",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "declared",
+   "o": "3",
+   "p": "step.retries",
+   "s": "step:return-label/write_label",
+   "source": "integrations/return-label.json"
+  },
+  {
+   "mode": "declared",
+   "o": "branch",
+   "p": "step.action",
+   "s": "step:vendor-onboarding/check_complete",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:vendor-onboarding/fetch_registry",
+   "p": "step.next",
+   "s": "step:vendor-onboarding/check_complete",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:vendor-onboarding/notify_requester",
+   "p": "step.next",
+   "s": "step:vendor-onboarding/check_complete",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "halt",
+   "p": "step.on_error",
+   "s": "step:vendor-onboarding/check_complete",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "0",
+   "p": "step.retries",
+   "s": "step:vendor-onboarding/check_complete",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "fetch",
+   "p": "step.action",
+   "s": "step:vendor-onboarding/fetch_registry",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:vendor-onboarding/normalize",
+   "p": "step.next",
+   "s": "step:vendor-onboarding/fetch_registry",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "retry",
+   "p": "step.on_error",
+   "s": "step:vendor-onboarding/fetch_registry",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "2",
+   "p": "step.retries",
+   "s": "step:vendor-onboarding/fetch_registry",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "trigger",
+   "p": "step.action",
+   "s": "step:vendor-onboarding/form_submitted",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:vendor-onboarding/check_complete",
+   "p": "step.next",
+   "s": "step:vendor-onboarding/form_submitted",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "halt",
+   "p": "step.on_error",
+   "s": "step:vendor-onboarding/form_submitted",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "0",
+   "p": "step.retries",
+   "s": "step:vendor-onboarding/form_submitted",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "transform",
+   "p": "step.action",
+   "s": "step:vendor-onboarding/normalize",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:vendor-onboarding/write_vendor",
+   "p": "step.next",
+   "s": "step:vendor-onboarding/normalize",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "halt",
+   "p": "step.on_error",
+   "s": "step:vendor-onboarding/normalize",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "0",
+   "p": "step.retries",
+   "s": "step:vendor-onboarding/normalize",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "notify",
+   "p": "step.action",
+   "s": "step:vendor-onboarding/notify_buyer",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "skip",
+   "p": "step.on_error",
+   "s": "step:vendor-onboarding/notify_buyer",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "0",
+   "p": "step.retries",
+   "s": "step:vendor-onboarding/notify_buyer",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "notify",
+   "p": "step.action",
+   "s": "step:vendor-onboarding/notify_requester",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "skip",
+   "p": "step.on_error",
+   "s": "step:vendor-onboarding/notify_requester",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "0",
+   "p": "step.retries",
+   "s": "step:vendor-onboarding/notify_requester",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "write",
+   "p": "step.action",
+   "s": "step:vendor-onboarding/write_vendor",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "step:vendor-onboarding/notify_buyer",
+   "p": "step.next",
+   "s": "step:vendor-onboarding/write_vendor",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "retry",
+   "p": "step.on_error",
+   "s": "step:vendor-onboarding/write_vendor",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "3",
+   "p": "step.retries",
+   "s": "step:vendor-onboarding/write_vendor",
+   "source": "integrations/vendor-onboarding.json"
+  },
+  {
+   "mode": "declared",
+   "o": "2026-08-07",
+   "p": "ticket.closed",
+   "s": "ticket:TKT-101",
+   "source": "tickets/TKT-101/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "flow:return-label",
+   "p": "ticket.integration",
+   "s": "ticket:TKT-101",
+   "source": "tickets/TKT-101/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "2026-08-04",
+   "p": "ticket.opened",
+   "s": "ticket:TKT-101",
+   "source": "tickets/TKT-101/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "done",
+   "p": "ticket.status",
+   "s": "ticket:TKT-101",
+   "source": "tickets/TKT-101/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "Return labels print the billing address",
+   "p": "ticket.title",
+   "s": "ticket:TKT-101",
+   "source": "tickets/TKT-101/ticket.md"
+  },
+  {
+   "mode": "derived",
+   "o": "yes",
+   "p": "ticket.verified",
+   "s": "ticket:TKT-101",
+   "source": "tickets/TKT-101/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "2026-08-26",
+   "p": "ticket.closed",
+   "s": "ticket:TKT-102",
+   "source": "tickets/TKT-102/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "flow:vendor-onboarding",
+   "p": "ticket.integration",
+   "s": "ticket:TKT-102",
+   "source": "tickets/TKT-102/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "2026-08-18",
+   "p": "ticket.opened",
+   "s": "ticket:TKT-102",
+   "source": "tickets/TKT-102/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "done",
+   "p": "ticket.status",
+   "s": "ticket:TKT-102",
+   "source": "tickets/TKT-102/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "Complete vendor forms get the missing-fields email",
+   "p": "ticket.title",
+   "s": "ticket:TKT-102",
+   "source": "tickets/TKT-102/ticket.md"
+  },
+  {
+   "mode": "derived",
+   "o": "yes",
+   "p": "ticket.verified",
+   "s": "ticket:TKT-102",
+   "source": "tickets/TKT-102/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "2026-09-04",
+   "p": "ticket.closed",
+   "s": "ticket:TKT-103",
+   "source": "tickets/TKT-103/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "flow:inventory-reconcile",
+   "p": "ticket.integration",
+   "s": "ticket:TKT-103",
+   "source": "tickets/TKT-103/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "2026-09-01",
+   "p": "ticket.opened",
+   "s": "ticket:TKT-103",
+   "source": "tickets/TKT-103/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "done",
+   "p": "ticket.status",
+   "s": "ticket:TKT-103",
+   "source": "tickets/TKT-103/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "Nightly reconcile flags every SKU",
+   "p": "ticket.title",
+   "s": "ticket:TKT-103",
+   "source": "tickets/TKT-103/ticket.md"
+  },
+  {
+   "mode": "derived",
+   "o": "yes",
+   "p": "ticket.verified",
+   "s": "ticket:TKT-103",
+   "source": "tickets/TKT-103/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "2026-09-18",
+   "p": "ticket.closed",
+   "s": "ticket:TKT-104",
+   "source": "tickets/TKT-104/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "flow:order-sync",
+   "p": "ticket.integration",
+   "s": "ticket:TKT-104",
+   "source": "tickets/TKT-104/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "2026-09-14",
+   "p": "ticket.opened",
+   "s": "ticket:TKT-104",
+   "source": "tickets/TKT-104/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "done",
+   "p": "ticket.status",
+   "s": "ticket:TKT-104",
+   "source": "tickets/TKT-104/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "Order sync writes some orders twice",
+   "p": "ticket.title",
+   "s": "ticket:TKT-104",
+   "source": "tickets/TKT-104/ticket.md"
+  },
+  {
+   "mode": "derived",
+   "o": "yes",
+   "p": "ticket.verified",
+   "s": "ticket:TKT-104",
+   "source": "tickets/TKT-104/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "flow:catalog-publish",
+   "p": "ticket.integration",
+   "s": "ticket:TKT-105",
+   "source": "tickets/TKT-105/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "2026-10-02",
+   "p": "ticket.opened",
+   "s": "ticket:TKT-105",
+   "source": "tickets/TKT-105/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "waiting",
+   "p": "ticket.status",
+   "s": "ticket:TKT-105",
+   "source": "tickets/TKT-105/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "Catalog publish stops on one bad product",
+   "p": "ticket.title",
+   "s": "ticket:TKT-105",
+   "source": "tickets/TKT-105/ticket.md"
+  },
+  {
+   "mode": "derived",
+   "o": "no",
+   "p": "ticket.verified",
+   "s": "ticket:TKT-105",
+   "source": "tickets/TKT-105/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "flow:invoice-approval",
+   "p": "ticket.integration",
+   "s": "ticket:TKT-106",
+   "source": "tickets/TKT-106/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "2026-10-20",
+   "p": "ticket.opened",
+   "s": "ticket:TKT-106",
+   "source": "tickets/TKT-106/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "in-progress",
+   "p": "ticket.status",
+   "s": "ticket:TKT-106",
+   "source": "tickets/TKT-106/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "Approval emails go to an approver who left",
+   "p": "ticket.title",
+   "s": "ticket:TKT-106",
+   "source": "tickets/TKT-106/ticket.md"
+  },
+  {
+   "mode": "derived",
+   "o": "no",
+   "p": "ticket.verified",
+   "s": "ticket:TKT-106",
+   "source": "tickets/TKT-106/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "2026-11-06",
+   "p": "ticket.closed",
+   "s": "ticket:TKT-107",
+   "source": "tickets/TKT-107/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "flow:invoice-approval",
+   "p": "ticket.integration",
+   "s": "ticket:TKT-107",
+   "source": "tickets/TKT-107/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "2026-11-03",
+   "p": "ticket.opened",
+   "s": "ticket:TKT-107",
+   "source": "tickets/TKT-107/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "done",
+   "p": "ticket.status",
+   "s": "ticket:TKT-107",
+   "source": "tickets/TKT-107/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "Purchase-order lookups find nothing for some invoices",
+   "p": "ticket.title",
+   "s": "ticket:TKT-107",
+   "source": "tickets/TKT-107/ticket.md"
+  },
+  {
+   "mode": "derived",
+   "o": "yes",
+   "p": "ticket.verified",
+   "s": "ticket:TKT-107",
+   "source": "tickets/TKT-107/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "flow:invoice-approval",
+   "p": "ticket.integration",
+   "s": "ticket:TKT-108",
+   "source": "tickets/TKT-108/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "2026-11-24",
+   "p": "ticket.opened",
+   "s": "ticket:TKT-108",
+   "source": "tickets/TKT-108/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "open",
+   "p": "ticket.status",
+   "s": "ticket:TKT-108",
+   "source": "tickets/TKT-108/ticket.md"
+  },
+  {
+   "mode": "declared",
+   "o": "PO lookups retry more than the flow allows",
+   "p": "ticket.title",
+   "s": "ticket:TKT-108",
+   "source": "tickets/TKT-108/ticket.md"
+  },
+  {
+   "mode": "derived",
+   "o": "no",
+   "p": "ticket.verified",
+   "s": "ticket:TKT-108",
+   "source": "tickets/TKT-108/ticket.md"
+  }
+ ],
+ "format": "tfk-ingest/1",
+ "predicates": {
+  "flow.shape": {
+   "cardinality": "many",
+   "modes": [
+    "derived"
+   ]
+  },
+  "flow.step": {
+   "cardinality": "many",
+   "modes": [
+    "declared"
+   ]
+  },
+  "flow.step_count": {
+   "cardinality": "one",
+   "modes": [
+    "derived"
+   ]
+  },
+  "flow.ticket": {
+   "cardinality": "many",
+   "modes": [
+    "derived"
+   ]
+  },
+  "flow.title": {
+   "cardinality": "one",
+   "modes": [
+    "declared"
+   ]
+  },
+  "step.action": {
+   "cardinality": "one",
+   "modes": [
+    "declared"
+   ]
+  },
+  "step.next": {
+   "cardinality": "many",
+   "modes": [
+    "declared"
+   ]
+  },
+  "step.on_error": {
+   "cardinality": "one",
+   "modes": [
+    "declared",
+    "observed"
+   ]
+  },
+  "step.retries": {
+   "cardinality": "one",
+   "modes": [
+    "declared",
+    "observed"
+   ]
+  },
+  "ticket.closed": {
+   "cardinality": "one",
+   "modes": [
+    "declared"
+   ]
+  },
+  "ticket.integration": {
+   "cardinality": "one",
+   "modes": [
+    "declared"
+   ]
+  },
+  "ticket.opened": {
+   "cardinality": "one",
+   "modes": [
+    "declared"
+   ]
+  },
+  "ticket.status": {
+   "cardinality": "one",
+   "modes": [
+    "declared"
+   ]
+  },
+  "ticket.title": {
+   "cardinality": "one",
+   "modes": [
+    "declared"
+   ]
+  },
+  "ticket.verified": {
+   "cardinality": "one",
+   "modes": [
+    "derived"
+   ]
+  }
+ },
+ "sources": [
+  "integrations/catalog-publish.json",
+  "integrations/inventory-reconcile.json",
+  "integrations/invoice-approval.json",
+  "integrations/order-sync.json",
+  "integrations/return-label.json",
+  "integrations/vendor-onboarding.json",
+  "tickets/TKT-101/ticket.md",
+  "tickets/TKT-102/ticket.md",
+  "tickets/TKT-103/ticket.md",
+  "tickets/TKT-104/ticket.md",
+  "tickets/TKT-105/ticket.md",
+  "tickets/TKT-106/ticket.md",
+  "tickets/TKT-107/ticket.md",
+  "tickets/TKT-108/ticket.md"
+ ]
+}

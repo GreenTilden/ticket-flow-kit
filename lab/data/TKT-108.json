@@ -1,0 +1,80 @@
+{
+ "closed": "",
+ "flow": {
+  "name": "invoice-approval",
+  "steps": [
+   {
+    "action": "trigger",
+    "id": "invoice_received",
+    "label": "Invoice arrives in inbox",
+    "next": [
+     "fetch_po"
+    ],
+    "on_error": "halt"
+   },
+   {
+    "action": "fetch",
+    "id": "fetch_po",
+    "label": "Get matching purchase order",
+    "next": [
+     "match_lines"
+    ],
+    "on_error": "retry 3"
+   },
+   {
+    "action": "transform",
+    "id": "match_lines",
+    "label": "Match invoice lines to PO",
+    "next": [
+     "route"
+    ],
+    "on_error": "halt"
+   },
+   {
+    "action": "branch",
+    "id": "route",
+    "label": "Lines match?",
+    "next": [
+     "write_approved",
+     "notify_approver"
+    ],
+    "on_error": "halt"
+   },
+   {
+    "action": "write",
+    "id": "write_approved",
+    "label": "Mark approved in ERP",
+    "next": [
+     "notify_ap"
+    ],
+    "on_error": "retry 3"
+   },
+   {
+    "action": "notify",
+    "id": "notify_ap",
+    "label": "Tell payables team",
+    "next": [],
+    "on_error": "skip"
+   },
+   {
+    "action": "notify",
+    "id": "notify_approver",
+    "label": "Ask approver to review",
+    "next": [],
+    "on_error": "retry 2"
+   }
+  ],
+  "title": "Invoice approval routing"
+ },
+ "id": "TKT-108",
+ "integration": "integrations/invoice-approval.json",
+ "opened": "2026-11-24",
+ "sections": {
+  "How I verified": "",
+  "Problem": "The PO system's team says our flow hammers them during their nightly maintenance window.",
+  "What I changed": "",
+  "What I found": "Their access log shows 5 retries of one lookup inside a minute. The flow declares 3. Same stacking as TKT-104 is the first guess: the connector may retry on its own under the flow's retry. Not confirmed."
+ },
+ "status": "open",
+ "title": "PO lookups retry more than the flow allows"
+}

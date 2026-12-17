@@ -1,0 +1,80 @@
+{
+ "closed": "",
+ "flow": {
+  "name": "invoice-approval",
+  "steps": [
+   {
+    "action": "trigger",
+    "id": "invoice_received",
+    "label": "Invoice arrives in inbox",
+    "next": [
+     "fetch_po"
+    ],
+    "on_error": "halt"
+   },
+   {
+    "action": "fetch",
+    "id": "fetch_po",
+    "label": "Get matching purchase order",
+    "next": [
+     "match_lines"
+    ],
+    "on_error": "retry 3"
+   },
+   {
+    "action": "transform",
+    "id": "match_lines",
+    "label": "Match invoice lines to PO",
+    "next": [
+     "route"
+    ],
+    "on_error": "halt"
+   },
+   {
+    "action": "branch",
+    "id": "route",
+    "label": "Lines match?",
+    "next": [
+     "write_approved",
+     "notify_approver"
+    ],
+    "on_error": "halt"
+   },
+   {
+    "action": "write",
+    "id": "write_approved",
+    "label": "Mark approved in ERP",
+    "next": [
+     "notify_ap"
+    ],
+    "on_error": "retry 3"
+   },
+   {
+    "action": "notify",
+    "id": "notify_ap",
+    "label": "Tell payables team",
+    "next": [],
+    "on_error": "skip"
+   },
+   {
+    "action": "notify",
+    "id": "notify_approver",
+    "label": "Ask approver to review",
+    "next": [],
+    "on_error": "retry 2"
+   }
+  ],
+  "title": "Invoice approval routing"
+ },
+ "id": "TKT-106",
+ "integration": "integrations/invoice-approval.json",
+ "opened": "2026-10-20",
+ "sections": {
+  "How I verified": "",
+  "Problem": "Invoices with mismatched lines wait for days. The review email goes to an approver who left in September.",
+  "What I changed": "Draft: read the approver from the directory group for the cost center. Not deployed.",
+  "What I found": "`notify_approver` reads a fixed approver list kept in the flow's settings, not the client's staff directory."
+ },
+ "status": "in-progress",
+ "title": "Approval emails go to an approver who left"
+}

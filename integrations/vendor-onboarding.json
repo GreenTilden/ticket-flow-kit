@@ -1,0 +1,123 @@
+{
+  "format": "tfk-flow/1",
+  "name": "vendor-onboarding",
+  "title": "Vendor onboarding",
+  "steps": [
+    {
+      "id": "form_submitted",
+      "action": "trigger",
+      "label": "Vendor form submitted",
+      "outputs": [
+        "form"
+      ],
+      "next": [
+        "check_complete"
+      ],
+      "on_error": {
+        "policy": "halt"
+      }
+    },
+    {
+      "id": "check_complete",
+      "action": "branch",
+      "label": "Required fields present?",
+      "inputs": [
+        "form"
+      ],
+      "next": [
+        {
+          "to": "fetch_registry",
+          "when": "complete"
+        },
+        {
+          "to": "notify_requester",
+          "when": "missing fields"
+        }
+      ],
+      "on_error": {
+        "policy": "halt"
+      }
+    },
+    {
+      "id": "fetch_registry",
+      "action": "fetch",
+      "label": "Look up business registry",
+      "inputs": [
+        "form"
+      ],
+      "outputs": [
+        "registry_record"
+      ],
+      "next": [
+        "normalize"
+      ],
+      "on_error": {
+        "policy": "retry",
+        "retries": 2
+      },
+      "params": {
+        "registration_number": "{{form_submitted.registration_number}}"
+      }
+    },
+    {
+      "id": "normalize",
+      "action": "transform",
+      "label": "Normalize vendor record",
+      "inputs": [
+        "form",
+        "registry_record"
+      ],
+      "outputs": [
+        "vendor"
+      ],
+      "next": [
+        "write_vendor"
+      ],
+      "on_error": {
+        "policy": "halt"
+      }
+    },
+    {
+      "id": "write_vendor",
+      "action": "write",
+      "label": "Create vendor in ERP",
+      "inputs": [
+        "vendor"
+      ],
+      "outputs": [
+        "vendor_id"
+      ],
+      "next": [
+        "notify_buyer"
+      ],
+      "on_error": {
+        "policy": "retry",
+        "retries": 3
+      }
+    },
+    {
+      "id": "notify_buyer",
+      "action": "notify",
+      "label": "Tell the buyer it is ready",
+      "inputs": [
+        "vendor_id"
+      ],
+      "next": [],
+      "on_error": {
+        "policy": "skip"
+      }
+    },
+    {
+      "id": "notify_requester",
+      "action": "notify",
+      "label": "Ask requester for missing fields",
+      "inputs": [
+        "form"
+      ],
+      "next": [],
+      "on_error": {
+        "policy": "skip"
+      }
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "format": "tfk-flow/1",
+  "name": "inventory-reconcile",
+  "title": "Nightly inventory reconcile",
+  "steps": [
+    {
+      "id": "nightly",
+      "action": "trigger",
+      "label": "Every night at 02:00",
+      "next": [
+        "fetch_counts"
+      ],
+      "on_error": {
+        "policy": "halt"
+      }
+    },
+    {
+      "id": "fetch_counts",
+      "action": "fetch",
+      "label": "Get warehouse counts",
+      "outputs": [
+        "wh_counts"
+      ],
+      "next": [
+        "fetch_book"
+      ],
+      "on_error": {
+        "policy": "retry",
+        "retries": 3
+      }
+    },
+    {
+      "id": "fetch_book",
+      "action": "fetch",
+      "label": "Get book inventory",
+      "outputs": [
+        "book_counts"
+      ],
+      "next": [
+        "diff_counts"
+      ],
+      "on_error": {
+        "policy": "retry",
+        "retries": 3
+      }
+    },
+    {
+      "id": "diff_counts",
+      "action": "transform",
+      "label": "Diff counts per SKU",
+      "inputs": [
+        "wh_counts",
+        "book_counts"
+      ],
+      "outputs": [
+        "diffs"
+      ],
+      "next": [
+        "over_tolerance"
+      ],
+      "on_error": {
+        "policy": "halt"
+      }
+    },
+    {
+      "id": "over_tolerance",
+      "action": "branch",
+      "label": "Any SKU off by more than 2%?",
+      "inputs": [
+        "diffs"
+      ],
+      "next": [
+        {
+          "to": "write_adjustments",
+          "when": "yes"
+        },
+        {
+          "to": "notify_ops",
+          "when": "no"
+        }
+      ],
+      "on_error": {
+        "policy": "halt"
+      }
+    },
+    {
+      "id": "write_adjustments",
+      "action": "write",
+      "label": "Post count adjustments",
+      "inputs": [
+        "diffs"
+      ],
+      "outputs": [
+        "adjustment_ids"
+      ],
+      "next": [
+        "notify_ops"
+      ],
+      "on_error": {
+        "policy": "halt"
+      }
+    },
+    {
+      "id": "notify_ops",
+      "action": "notify",
+      "label": "Morning summary to ops",
+      "inputs": [
+        "diffs"
+      ],
+      "next": [],
+      "on_error": {
+        "policy": "skip"
+      }
+    }
+  ]
+}

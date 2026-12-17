@@ -1,0 +1,63 @@
+{
+ "closed": "2026-09-18",
+ "flow": {
+  "name": "order-sync",
+  "steps": [
+   {
+    "action": "trigger",
+    "id": "new_order",
+    "label": "New storefront order",
+    "next": [
+     "fetch_order"
+    ],
+    "on_error": "halt"
+   },
+   {
+    "action": "fetch",
+    "id": "fetch_order",
+    "label": "Get full order",
+    "next": [
+     "map_to_warehouse"
+    ],
+    "on_error": "retry 3"
+   },
+   {
+    "action": "transform",
+    "id": "map_to_warehouse",
+    "label": "Map to warehouse format",
+    "next": [
+     "write_order"
+    ],
+    "on_error": "halt"
+   },
+   {
+    "action": "write",
+    "id": "write_order",
+    "label": "Create warehouse order",
+    "next": [
+     "notify_sales"
+    ],
+    "on_error": "retry 3"
+   },
+   {
+    "action": "notify",
+    "id": "notify_sales",
+    "label": "Post to sales channel",
+    "next": [],
+    "on_error": "skip"
+   }
+  ],
+  "title": "Order sync: storefront to warehouse"
+ },
+ "id": "TKT-104",
+ "integration": "integrations/order-sync.json",
+ "opened": "2026-09-14",
+ "sections": {
+  "How I verified": "Replayed 40 orders from the test feed with a forced timeout on the first write. Before the change: 9 duplicates in the warehouse sandbox. After: 40 orders, 0 duplicates.",
+  "Problem": "The warehouse shipped two copies of some orders. Support found 9 doubles in one week.",
+  "What I changed": "`write_order` now sends the storefront order id as an idempotency key. A retry of the same order returns the warehouse order it already made.",
+  "What I found": "The warehouse API sometimes times out after it has already accepted an order. `write_order` retries up to 3 times and nothing tells the warehouse the second call is the same order, so it makes a new one."
+ },
+ "status": "done",
+ "title": "Order sync writes some orders twice"
+}

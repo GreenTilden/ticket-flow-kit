@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticket flow lab</title>
+<style>
+body{font:15px/1.45 Helvetica,Arial,sans-serif;margin:0;background:#fbfaf7;color:#222}
+header{padding:18px 28px;border-bottom:1px solid #ddd;background:#fff}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#666}
+main{padding:18px 28px;max-width:1100px}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #eee;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;color:#666;letter-spacing:.5px}
+.ticket{display:none;margin-top:24px;padding:16px 20px;background:#fff;border:1px solid #ddd;border-radius:6px}
+.ticket:target{display:block}
+.ticket h2{margin:0 0 4px;font-size:18px}.meta{color:#666;font-size:13px;margin-bottom:10px}
+.sec h3{font-size:14px;margin:14px 0 4px}.sec div{white-space:pre-wrap}
+.empty{color:#a33;font-style:italic}
+.flow{overflow-x:auto;margin-top:12px;border-top:1px solid #eee;padding-top:12px}
+.status{font-size:12px;padding:1px 6px;border-radius:3px;background:#e8eef5}
+.status.done{background:#e3f1e6}
+</style></head><body>
+<header><h1>Ticket flow lab</h1><p>Every ticket that touches an integration flow. Pick one to see its notes and its flow. Each ticket has its own link.</p></header>
+<main>
+<table><thead><tr><th>Ticket</th><th>Title</th><th>Status</th><th>Flow</th><th>Steps</th></tr></thead><tbody>
+<tr><td><a href="#TKT-101">TKT-101</a></td><td>Return labels print the billing address</td><td><span class="status done">done</span></td><td>Return label</td><td>5</td></tr>
+<tr><td><a href="#TKT-102">TKT-102</a></td><td>Complete vendor forms get the missing-fields email</td><td><span class="status done">done</span></td><td>Vendor onboarding</td><td>7</td></tr>
+<tr><td><a href="#TKT-103">TKT-103</a></td><td>Nightly reconcile flags every SKU</td><td><span class="status done">done</span></td><td>Nightly inventory reconcile</td><td>7</td></tr>
+<tr><td><a href="#TKT-104">TKT-104</a></td><td>Order sync writes some orders twice</td><td><span class="status done">done</span></td><td>Order sync: storefront to warehouse</td><td>5</td></tr>
+<tr><td><a href="#TKT-105">TKT-105</a></td><td>Catalog publish stops on one bad product</td><td><span class="status waiting">waiting</span></td><td>Catalog publish</td><td>4</td></tr>
+<tr><td><a href="#TKT-106">TKT-106</a></td><td>Approval emails go to an approver who left</td><td><span class="status in-progress">in-progress</span></td><td>Invoice approval routing</td><td>7</td></tr>
+<tr><td><a href="#TKT-107">TKT-107</a></td><td>Purchase-order lookups find nothing for some invoices</td><td><span class="status done">done</span></td><td>Invoice approval routing</td><td>7</td></tr>
+<tr><td><a href="#TKT-108">TKT-108</a></td><td>PO lookups retry more than the flow allows</td><td><span class="status open">open</span></td><td>Invoice approval routing</td><td>7</td></tr>
+</tbody></table>
+<section class="ticket" id="TKT-101">
+<h2>TKT-101: Return labels print the billing address</h2>
+<div class="meta">opened 2026-08-04 · closed 2026-08-07 · done · flow integrations/return-label.json · <a href="data/TKT-101.json">raw data</a></div>
+<div class="meta">client tracker: <a href="https://tracker.example.com/FS-2231" rel="noopener noreferrer">https://tracker.example.com/FS-2231</a></div>
+<div class="sec"><h3>Problem</h3><div>Customers who ship to a different address get a return label addressed to where the card is billed. Carrier pickups fail and the customer calls support.</div></div>
+<div class="sec"><h3>What I found</h3><div>`build_label` maps `ship_from` from `order.billing_address`. The storefront renamed its shipping block from `shipping` to `delivery` in July, and the mapping fell back to billing when `shipping` came back empty. 31 of the last 200 return labels had the wrong address.</div></div>
+<div class="sec"><h3>What I changed</h3><div>Mapped `ship_from` to `order.delivery_address`, with no fallback. A missing delivery address now halts the step instead of guessing.</div></div>
+<div class="sec"><h3>How I verified</h3><div>Replayed the 31 affected orders through the flow in the carrier sandbox. All 31 labels carry the delivery address. Replayed 20 orders with matching addresses: no change in output.</div></div>
+<div class="flow"><svg xmlns="http://www.w3.org/2000/svg" width="520" height="700" viewBox="0 0 520 700" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Return label flow">
+<defs><marker id="TKT-101-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#55606b"/></marker></defs>
+<rect width="100%" height="100%" fill="#fbfaf7"/>
+<text x="24" y="30" font-size="18" font-weight="bold" fill="#222">Return label</text>
+<text x="24" y="48" font-size="12" fill="#666">integrations/return-label.json · 5 steps</text>
+<path d="M260,134 C260,161 260,161 260,186" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-101-arrow)"/>
+<path d="M260,258 C260,285 260,285 260,310" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-101-arrow)"/>
+<path d="M260,382 C260,409 260,409 260,434" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-101-arrow)"/>
+<path d="M260,506 C260,533 260,533 260,558" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-101-arrow)"/>
+<g><title>return_requested: Customer asks for a return (on error: halt)</title>
+<rect x="150" y="64" width="220" height="70" rx="6" fill="#ffffff" stroke="#3b6ea5" stroke-width="2"/>
+<rect x="150" y="64" width="6" height="70" rx="2" fill="#3b6ea5"/>
+<text x="164" y="81" font-size="10" font-weight="bold" fill="#3b6ea5" letter-spacing="1">TRIGGER</text>
+<text x="362" y="81" font-size="10" fill="#888" text-anchor="end">return_requested</text>
+<text x="164" y="101" font-size="13" fill="#222">Customer asks for a return</text>
+<rect x="164" y="110" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="170" y="122" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>fetch_order: Get order and address (on error: retry 2)</title>
+<rect x="150" y="188" width="220" height="70" rx="6" fill="#ffffff" stroke="#2f7d6d" stroke-width="2"/>
+<rect x="150" y="188" width="6" height="70" rx="2" fill="#2f7d6d"/>
+<text x="164" y="205" font-size="10" font-weight="bold" fill="#2f7d6d" letter-spacing="1">FETCH</text>
+<text x="362" y="205" font-size="10" fill="#888" text-anchor="end">fetch_order</text>
+<text x="164" y="225" font-size="13" fill="#222">Get order and address</text>
+<rect x="164" y="234" width="192" height="16" rx="3" fill="#f3d27a"/>
+<text x="170" y="246" font-size="11" fill="#333">on error: retry 2</text>
+</g>
+<g><title>build_label: Build carrier label request (on error: halt)</title>
+<rect x="150" y="312" width="220" height="70" rx="6" fill="#ffffff" stroke="#6b5ca5" stroke-width="2"/>
+<rect x="150" y="312" width="6" height="70" rx="2" fill="#6b5ca5"/>
+<text x="164" y="329" font-size="10" font-weight="bold" fill="#6b5ca5" letter-spacing="1">TRANSFORM</text>
+<text x="362" y="329" font-size="10" fill="#888" text-anchor="end">build_label</text>
+<text x="164" y="349" font-size="13" fill="#222">Build carrier label request</text>
+<rect x="164" y="358" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="170" y="370" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>write_label: Buy return label (on error: retry 3)</title>
+<rect x="150" y="436" width="220" height="70" rx="6" fill="#ffffff" stroke="#a53b5c" stroke-width="2"/>
+<rect x="150" y="436" width="6" height="70" rx="2" fill="#a53b5c"/>
+<text x="164" y="453" font-size="10" font-weight="bold" fill="#a53b5c" letter-spacing="1">WRITE</text>
+<text x="362" y="453" font-size="10" fill="#888" text-anchor="end">write_label</text>
+<text x="164" y="473" font-size="13" fill="#222">Buy return label</text>
+<rect x="164" y="482" width="192" height="16" rx="3" fill="#f3d27a"/>
+<text x="170" y="494" font-size="11" fill="#333">on error: retry 3</text>
+</g>
+<g><title>email_customer: Email label to customer (on error: skip)</title>
+<rect x="150" y="560" width="220" height="70" rx="6" fill="#ffffff" stroke="#5c6b7a" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="150" y="560" width="6" height="70" rx="2" fill="#5c6b7a"/>
+<text x="164" y="577" font-size="10" font-weight="bold" fill="#5c6b7a" letter-spacing="1">NOTIFY</text>
+<text x="362" y="577" font-size="10" fill="#888" text-anchor="end">email_customer</text>
+<text x="164" y="597" font-size="13" fill="#222">Email label to customer</text>
+<rect x="164" y="606" width="192" height="16" rx="3" fill="#d9dde2"/>
+<text x="170" y="618" font-size="11" fill="#333">on error: skip</text>
+</g>
+<text x="24" y="660" font-size="11" fill="#666">error policy:</text>
+<rect x="106" y="649" width="14" height="14" rx="3" fill="#f3d27a"/>
+<text x="125" y="660" font-size="11" fill="#444">retry</text>
+<rect x="176" y="649" width="14" height="14" rx="3" fill="#d9dde2"/>
+<text x="195" y="660" font-size="11" fill="#444">skip</text>
+<rect x="246" y="649" width="14" height="14" rx="3" fill="#e8a0a0"/>
+<text x="265" y="660" font-size="11" fill="#444">halt</text>
+</svg>
+</div>
+<p><a href="#">back to the list</a></p></section>
+<section class="ticket" id="TKT-102">
+<h2>TKT-102: Complete vendor forms get the missing-fields email</h2>
+<div class="meta">opened 2026-08-18 · closed 2026-08-26 · done · flow integrations/vendor-onboarding.json · <a href="data/TKT-102.json">raw data</a></div>
+<div class="sec"><h3>Problem</h3><div>New vendors fill in every field and still get an email asking for missing fields. Two vendors gave up.</div></div>
+<div class="sec"><h3>What I found</h3><div>`check_complete` tests for `tax_registration`. The form tool renamed that field to `registration_number` on 2026-08-12. Every form since then counts as incomplete.</div></div>
+<div class="sec"><h3>What I changed</h3><div>Pointed `check_complete` and `fetch_registry` at `registration_number`. Added a captured sample form to `sources/` so the next rename shows up as a diff.</div></div>
+<div class="sec"><h3>How I verified</h3><div>Submitted the captured sample form to the staging flow: it took the complete branch and created vendor V-0442 in the ERP sandbox. Submitted a form with the field blank: it took the missing-fields branch.</div></div>
+<div class="flow"><svg xmlns="http://www.w3.org/2000/svg" width="524" height="824" viewBox="0 0 524 824" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Vendor onboarding flow">
+<defs><marker id="TKT-102-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#55606b"/></marker></defs>
+<rect width="100%" height="100%" fill="#fbfaf7"/>
+<text x="24" y="30" font-size="18" font-weight="bold" fill="#222">Vendor onboarding</text>
+<text x="24" y="48" font-size="12" fill="#666">integrations/vendor-onboarding.json · 7 steps</text>
+<path d="M262,134 C262,161 262,161 262,186" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-102-arrow)"/>
+<path d="M262,258 C262,285 134,285 134,310" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-102-arrow)"/>
+<text x="198" y="285" font-size="11" fill="#7a4a12" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="4">complete</text>
+<path d="M262,258 C262,285 390,285 390,310" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-102-arrow)"/>
+<text x="326" y="285" font-size="11" fill="#7a4a12" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="4">missing fields</text>
+<path d="M134,382 C134,409 262,409 262,434" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-102-arrow)"/>
+<path d="M262,506 C262,533 262,533 262,558" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-102-arrow)"/>
+<path d="M262,630 C262,657 262,657 262,682" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-102-arrow)"/>
+<g><title>form_submitted: Vendor form submitted (on error: halt)</title>
+<rect x="152" y="64" width="220" height="70" rx="6" fill="#ffffff" stroke="#3b6ea5" stroke-width="2"/>
+<rect x="152" y="64" width="6" height="70" rx="2" fill="#3b6ea5"/>
+<text x="166" y="81" font-size="10" font-weight="bold" fill="#3b6ea5" letter-spacing="1">TRIGGER</text>
+<text x="364" y="81" font-size="10" fill="#888" text-anchor="end">form_submitted</text>
+<text x="166" y="101" font-size="13" fill="#222">Vendor form submitted</text>
+<rect x="166" y="110" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="172" y="122" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>check_complete: Required fields present? (on error: halt)</title>
+<rect x="152" y="188" width="220" height="70" rx="6" fill="#ffffff" stroke="#a5713b" stroke-width="2"/>
+<rect x="152" y="188" width="6" height="70" rx="2" fill="#a5713b"/>
+<text x="166" y="205" font-size="10" font-weight="bold" fill="#a5713b" letter-spacing="1">BRANCH</text>
+<text x="364" y="205" font-size="10" fill="#888" text-anchor="end">check_complete</text>
+<text x="166" y="225" font-size="13" fill="#222">Required fields present?</text>
+<rect x="166" y="234" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="172" y="246" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>fetch_registry: Look up business registry (on error: retry 2)</title>
+<rect x="24" y="312" width="220" height="70" rx="6" fill="#ffffff" stroke="#2f7d6d" stroke-width="2"/>
+<rect x="24" y="312" width="6" height="70" rx="2" fill="#2f7d6d"/>
+<text x="38" y="329" font-size="10" font-weight="bold" fill="#2f7d6d" letter-spacing="1">FETCH</text>
+<text x="236" y="329" font-size="10" fill="#888" text-anchor="end">fetch_registry</text>
+<text x="38" y="349" font-size="13" fill="#222">Look up business registry</text>
+<rect x="38" y="358" width="192" height="16" rx="3" fill="#f3d27a"/>
+<text x="44" y="370" font-size="11" fill="#333">on error: retry 2</text>
+</g>
+<g><title>normalize: Normalize vendor record (on error: halt)</title>
+<rect x="152" y="436" width="220" height="70" rx="6" fill="#ffffff" stroke="#6b5ca5" stroke-width="2"/>
+<rect x="152" y="436" width="6" height="70" rx="2" fill="#6b5ca5"/>
+<text x="166" y="453" font-size="10" font-weight="bold" fill="#6b5ca5" letter-spacing="1">TRANSFORM</text>
+<text x="364" y="453" font-size="10" fill="#888" text-anchor="end">normalize</text>
+<text x="166" y="473" font-size="13" fill="#222">Normalize vendor record</text>
+<rect x="166" y="482" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="172" y="494" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>write_vendor: Create vendor in ERP (on error: retry 3)</title>
+<rect x="152" y="560" width="220" height="70" rx="6" fill="#ffffff" stroke="#a53b5c" stroke-width="2"/>
+<rect x="152" y="560" width="6" height="70" rx="2" fill="#a53b5c"/>
+<text x="166" y="577" font-size="10" font-weight="bold" fill="#a53b5c" letter-spacing="1">WRITE</text>
+<text x="364" y="577" font-size="10" fill="#888" text-anchor="end">write_vendor</text>
+<text x="166" y="597" font-size="13" fill="#222">Create vendor in ERP</text>
+<rect x="166" y="606" width="192" height="16" rx="3" fill="#f3d27a"/>
+<text x="172" y="618" font-size="11" fill="#333">on error: retry 3</text>
+</g>
+<g><title>notify_buyer: Tell the buyer it is ready (on error: skip)</title>
+<rect x="152" y="684" width="220" height="70" rx="6" fill="#ffffff" stroke="#5c6b7a" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="152" y="684" width="6" height="70" rx="2" fill="#5c6b7a"/>
+<text x="166" y="701" font-size="10" font-weight="bold" fill="#5c6b7a" letter-spacing="1">NOTIFY</text>
+<text x="364" y="701" font-size="10" fill="#888" text-anchor="end">notify_buyer</text>
+<text x="166" y="721" font-size="13" fill="#222">Tell the buyer it is ready</text>
+<rect x="166" y="730" width="192" height="16" rx="3" fill="#d9dde2"/>
+<text x="172" y="742" font-size="11" fill="#333">on error: skip</text>
+</g>
+<g><title>notify_requester: Ask requester for missing fields (on error: skip)</title>
+<rect x="280" y="312" width="220" height="70" rx="6" fill="#ffffff" stroke="#5c6b7a" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="280" y="312" width="6" height="70" rx="2" fill="#5c6b7a"/>
+<text x="294" y="329" font-size="10" font-weight="bold" fill="#5c6b7a" letter-spacing="1">NOTIFY</text>
+<text x="492" y="329" font-size="10" fill="#888" text-anchor="end">notify_requester</text>
+<text x="294" y="349" font-size="13" fill="#222">Ask requester for missing f…</text>
+<rect x="294" y="358" width="192" height="16" rx="3" fill="#d9dde2"/>
+<text x="300" y="370" font-size="11" fill="#333">on error: skip</text>
+</g>
+<text x="24" y="784" font-size="11" fill="#666">error policy:</text>
+<rect x="106" y="773" width="14" height="14" rx="3" fill="#f3d27a"/>
+<text x="125" y="784" font-size="11" fill="#444">retry</text>
+<rect x="176" y="773" width="14" height="14" rx="3" fill="#d9dde2"/>
+<text x="195" y="784" font-size="11" fill="#444">skip</text>
+<rect x="246" y="773" width="14" height="14" rx="3" fill="#e8a0a0"/>
+<text x="265" y="784" font-size="11" fill="#444">halt</text>
+</svg>
+</div>
+<p><a href="#">back to the list</a></p></section>
+<section class="ticket" id="TKT-103">
+<h2>TKT-103: Nightly reconcile flags every SKU</h2>
+<div class="meta">opened 2026-09-01 · closed 2026-09-04 · done · flow integrations/inventory-reconcile.json · <a href="data/TKT-103.json">raw data</a></div>
+<div class="sec"><h3>Problem</h3><div>The morning summary lists 1,900 SKUs as off by more than 2%. Ops stopped reading it.</div></div>
+<div class="sec"><h3>What I found</h3><div>The warehouse started reporting counts in cases for bulk SKUs on 2026-08-30. Book inventory is in single units. `diff_counts` compares the two numbers as if they share a unit.</div></div>
+<div class="sec"><h3>What I changed</h3><div>`diff_counts` now converts cases to units with the pack size from the product record before it compares. SKUs with no pack size halt the run and get named in the error.</div></div>
+<div class="sec"><h3>How I verified</h3><div>Ran the reconcile against the 2026-09-02 snapshot: 14 SKUs flagged, down from 1,904. Ops counted 5 of the 14 by hand and all 5 were real differences.</div></div>
+<div class="flow"><svg xmlns="http://www.w3.org/2000/svg" width="520" height="948" viewBox="0 0 520 948" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Nightly inventory reconcile flow">
+<defs><marker id="TKT-103-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#55606b"/></marker></defs>
+<rect width="100%" height="100%" fill="#fbfaf7"/>
+<text x="24" y="30" font-size="18" font-weight="bold" fill="#222">Nightly inventory reconcile</text>
+<text x="24" y="48" font-size="12" fill="#666">integrations/inventory-reconcile.json · 7 steps</text>
+<path d="M260,134 C260,161 260,161 260,186" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-103-arrow)"/>
+<path d="M260,258 C260,285 260,285 260,310" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-103-arrow)"/>
+<path d="M260,382 C260,409 260,409 260,434" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-103-arrow)"/>
+<path d="M260,506 C260,533 260,533 260,558" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-103-arrow)"/>
+<path d="M260,630 C260,657 260,657 260,682" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-103-arrow)"/>
+<text x="260" y="657" font-size="11" fill="#7a4a12" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="4">yes</text>
+<path d="M260,630 C260,654 405,634 405,670 L405,768 C405,804 260,784 260,806" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-103-arrow)"/>
+<text x="411" y="719" font-size="11" fill="#7a4a12" text-anchor="start" paint-order="stroke" stroke="#fbfaf7" stroke-width="4">no</text>
+<path d="M260,754 C260,781 260,781 260,806" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-103-arrow)"/>
+<g><title>nightly: Every night at 02:00 (on error: halt)</title>
+<rect x="150" y="64" width="220" height="70" rx="6" fill="#ffffff" stroke="#3b6ea5" stroke-width="2"/>
+<rect x="150" y="64" width="6" height="70" rx="2" fill="#3b6ea5"/>
+<text x="164" y="81" font-size="10" font-weight="bold" fill="#3b6ea5" letter-spacing="1">TRIGGER</text>
+<text x="362" y="81" font-size="10" fill="#888" text-anchor="end">nightly</text>
+<text x="164" y="101" font-size="13" fill="#222">Every night at 02:00</text>
+<rect x="164" y="110" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="170" y="122" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>fetch_counts: Get warehouse counts (on error: retry 3)</title>
+<rect x="150" y="188" width="220" height="70" rx="6" fill="#ffffff" stroke="#2f7d6d" stroke-width="2"/>
+<rect x="150" y="188" width="6" height="70" rx="2" fill="#2f7d6d"/>
+<text x="164" y="205" font-size="10" font-weight="bold" fill="#2f7d6d" letter-spacing="1">FETCH</text>
+<text x="362" y="205" font-size="10" fill="#888" text-anchor="end">fetch_counts</text>
+<text x="164" y="225" font-size="13" fill="#222">Get warehouse counts</text>
+<rect x="164" y="234" width="192" height="16" rx="3" fill="#f3d27a"/>
+<text x="170" y="246" font-size="11" fill="#333">on error: retry 3</text>
+</g>
+<g><title>fetch_book: Get book inventory (on error: retry 3)</title>
+<rect x="150" y="312" width="220" height="70" rx="6" fill="#ffffff" stroke="#2f7d6d" stroke-width="2"/>
+<rect x="150" y="312" width="6" height="70" rx="2" fill="#2f7d6d"/>
+<text x="164" y="329" font-size="10" font-weight="bold" fill="#2f7d6d" letter-spacing="1">FETCH</text>
+<text x="362" y="329" font-size="10" fill="#888" text-anchor="end">fetch_book</text>
+<text x="164" y="349" font-size="13" fill="#222">Get book inventory</text>
+<rect x="164" y="358" width="192" height="16" rx="3" fill="#f3d27a"/>
+<text x="170" y="370" font-size="11" fill="#333">on error: retry 3</text>
+</g>
+<g><title>diff_counts: Diff counts per SKU (on error: halt)</title>
+<rect x="150" y="436" width="220" height="70" rx="6" fill="#ffffff" stroke="#6b5ca5" stroke-width="2"/>
+<rect x="150" y="436" width="6" height="70" rx="2" fill="#6b5ca5"/>
+<text x="164" y="453" font-size="10" font-weight="bold" fill="#6b5ca5" letter-spacing="1">TRANSFORM</text>
+<text x="362" y="453" font-size="10" fill="#888" text-anchor="end">diff_counts</text>
+<text x="164" y="473" font-size="13" fill="#222">Diff counts per SKU</text>
+<rect x="164" y="482" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="170" y="494" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>over_tolerance: Any SKU off by more than 2%? (on error: halt)</title>
+<rect x="150" y="560" width="220" height="70" rx="6" fill="#ffffff" stroke="#a5713b" stroke-width="2"/>
+<rect x="150" y="560" width="6" height="70" rx="2" fill="#a5713b"/>
+<text x="164" y="577" font-size="10" font-weight="bold" fill="#a5713b" letter-spacing="1">BRANCH</text>
+<text x="362" y="577" font-size="10" fill="#888" text-anchor="end">over_tolerance</text>
+<text x="164" y="597" font-size="13" fill="#222">Any SKU off by more than 2%?</text>
+<rect x="164" y="606" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="170" y="618" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>write_adjustments: Post count adjustments (on error: halt)</title>
+<rect x="150" y="684" width="220" height="70" rx="6" fill="#ffffff" stroke="#a53b5c" stroke-width="2"/>
+<rect x="150" y="684" width="6" height="70" rx="2" fill="#a53b5c"/>
+<text x="164" y="701" font-size="10" font-weight="bold" fill="#a53b5c" letter-spacing="1">WRITE</text>
+<text x="362" y="701" font-size="10" fill="#888" text-anchor="end">write_adjustments</text>
+<text x="164" y="721" font-size="13" fill="#222">Post count adjustments</text>
+<rect x="164" y="730" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="170" y="742" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>notify_ops: Morning summary to ops (on error: skip)</title>
+<rect x="150" y="808" width="220" height="70" rx="6" fill="#ffffff" stroke="#5c6b7a" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="150" y="808" width="6" height="70" rx="2" fill="#5c6b7a"/>
+<text x="164" y="825" font-size="10" font-weight="bold" fill="#5c6b7a" letter-spacing="1">NOTIFY</text>
+<text x="362" y="825" font-size="10" fill="#888" text-anchor="end">notify_ops</text>
+<text x="164" y="845" font-size="13" fill="#222">Morning summary to ops</text>
+<rect x="164" y="854" width="192" height="16" rx="3" fill="#d9dde2"/>
+<text x="170" y="866" font-size="11" fill="#333">on error: skip</text>
+</g>
+<text x="24" y="908" font-size="11" fill="#666">error policy:</text>
+<rect x="106" y="897" width="14" height="14" rx="3" fill="#f3d27a"/>
+<text x="125" y="908" font-size="11" fill="#444">retry</text>
+<rect x="176" y="897" width="14" height="14" rx="3" fill="#d9dde2"/>
+<text x="195" y="908" font-size="11" fill="#444">skip</text>
+<rect x="246" y="897" width="14" height="14" rx="3" fill="#e8a0a0"/>
+<text x="265" y="908" font-size="11" fill="#444">halt</text>
+</svg>
+</div>
+<p><a href="#">back to the list</a></p></section>
+<section class="ticket" id="TKT-104">
+<h2>TKT-104: Order sync writes some orders twice</h2>
+<div class="meta">opened 2026-09-14 · closed 2026-09-18 · done · flow integrations/order-sync.json · <a href="data/TKT-104.json">raw data</a></div>
+<div class="sec"><h3>Problem</h3><div>The warehouse shipped two copies of some orders. Support found 9 doubles in one week.</div></div>
+<div class="sec"><h3>What I found</h3><div>The warehouse API sometimes times out after it has already accepted an order. `write_order` retries up to 3 times and nothing tells the warehouse the second call is the same order, so it makes a new one.</div></div>
+<div class="sec"><h3>What I changed</h3><div>`write_order` now sends the storefront order id as an idempotency key. A retry of the same order returns the warehouse order it already made.</div></div>
+<div class="sec"><h3>How I verified</h3><div>Replayed 40 orders from the test feed with a forced timeout on the first write. Before the change: 9 duplicates in the warehouse sandbox. After: 40 orders, 0 duplicates.</div></div>
+<div class="flow"><svg xmlns="http://www.w3.org/2000/svg" width="520" height="700" viewBox="0 0 520 700" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Order sync: storefront to warehouse flow">
+<defs><marker id="TKT-104-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#55606b"/></marker></defs>
+<rect width="100%" height="100%" fill="#fbfaf7"/>
+<text x="24" y="30" font-size="18" font-weight="bold" fill="#222">Order sync: storefront to warehouse</text>
+<text x="24" y="48" font-size="12" fill="#666">integrations/order-sync.json · 5 steps</text>
+<path d="M260,134 C260,161 260,161 260,186" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-104-arrow)"/>
+<path d="M260,258 C260,285 260,285 260,310" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-104-arrow)"/>
+<path d="M260,382 C260,409 260,409 260,434" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-104-arrow)"/>
+<path d="M260,506 C260,533 260,533 260,558" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-104-arrow)"/>
+<g><title>new_order: New storefront order (on error: halt)</title>
+<rect x="150" y="64" width="220" height="70" rx="6" fill="#ffffff" stroke="#3b6ea5" stroke-width="2"/>
+<rect x="150" y="64" width="6" height="70" rx="2" fill="#3b6ea5"/>
+<text x="164" y="81" font-size="10" font-weight="bold" fill="#3b6ea5" letter-spacing="1">TRIGGER</text>
+<text x="362" y="81" font-size="10" fill="#888" text-anchor="end">new_order</text>
+<text x="164" y="101" font-size="13" fill="#222">New storefront order</text>
+<rect x="164" y="110" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="170" y="122" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>fetch_order: Get full order (on error: retry 3)</title>
+<rect x="150" y="188" width="220" height="70" rx="6" fill="#ffffff" stroke="#2f7d6d" stroke-width="2"/>
+<rect x="150" y="188" width="6" height="70" rx="2" fill="#2f7d6d"/>
+<text x="164" y="205" font-size="10" font-weight="bold" fill="#2f7d6d" letter-spacing="1">FETCH</text>
+<text x="362" y="205" font-size="10" fill="#888" text-anchor="end">fetch_order</text>
+<text x="164" y="225" font-size="13" fill="#222">Get full order</text>
+<rect x="164" y="234" width="192" height="16" rx="3" fill="#f3d27a"/>
+<text x="170" y="246" font-size="11" fill="#333">on error: retry 3</text>
+</g>
+<g><title>map_to_warehouse: Map to warehouse format (on error: halt)</title>
+<rect x="150" y="312" width="220" height="70" rx="6" fill="#ffffff" stroke="#6b5ca5" stroke-width="2"/>
+<rect x="150" y="312" width="6" height="70" rx="2" fill="#6b5ca5"/>
+<text x="164" y="329" font-size="10" font-weight="bold" fill="#6b5ca5" letter-spacing="1">TRANSFORM</text>
+<text x="362" y="329" font-size="10" fill="#888" text-anchor="end">map_to_warehouse</text>
+<text x="164" y="349" font-size="13" fill="#222">Map to warehouse format</text>
+<rect x="164" y="358" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="170" y="370" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>write_order: Create warehouse order (on error: retry 3)</title>
+<rect x="150" y="436" width="220" height="70" rx="6" fill="#ffffff" stroke="#a53b5c" stroke-width="2"/>
+<rect x="150" y="436" width="6" height="70" rx="2" fill="#a53b5c"/>
+<text x="164" y="453" font-size="10" font-weight="bold" fill="#a53b5c" letter-spacing="1">WRITE</text>
+<text x="362" y="453" font-size="10" fill="#888" text-anchor="end">write_order</text>
+<text x="164" y="473" font-size="13" fill="#222">Create warehouse order</text>
+<rect x="164" y="482" width="192" height="16" rx="3" fill="#f3d27a"/>
+<text x="170" y="494" font-size="11" fill="#333">on error: retry 3</text>
+</g>
+<g><title>notify_sales: Post to sales channel (on error: skip)</title>
+<rect x="150" y="560" width="220" height="70" rx="6" fill="#ffffff" stroke="#5c6b7a" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="150" y="560" width="6" height="70" rx="2" fill="#5c6b7a"/>
+<text x="164" y="577" font-size="10" font-weight="bold" fill="#5c6b7a" letter-spacing="1">NOTIFY</text>
+<text x="362" y="577" font-size="10" fill="#888" text-anchor="end">notify_sales</text>
+<text x="164" y="597" font-size="13" fill="#222">Post to sales channel</text>
+<rect x="164" y="606" width="192" height="16" rx="3" fill="#d9dde2"/>
+<text x="170" y="618" font-size="11" fill="#333">on error: skip</text>
+</g>
+<text x="24" y="660" font-size="11" fill="#666">error policy:</text>
+<rect x="106" y="649" width="14" height="14" rx="3" fill="#f3d27a"/>
+<text x="125" y="660" font-size="11" fill="#444">retry</text>
+<rect x="176" y="649" width="14" height="14" rx="3" fill="#d9dde2"/>
+<text x="195" y="660" font-size="11" fill="#444">skip</text>
+<rect x="246" y="649" width="14" height="14" rx="3" fill="#e8a0a0"/>
+<text x="265" y="660" font-size="11" fill="#444">halt</text>
+</svg>
+</div>
+<p><a href="#">back to the list</a></p></section>
+<section class="ticket" id="TKT-105">
+<h2>TKT-105: Catalog publish stops on one bad product</h2>
+<div class="meta">opened 2026-10-02 · waiting · flow integrations/catalog-publish.json · <a href="data/TKT-105.json">raw data</a></div>
+<div class="sec"><h3>Problem</h3><div>One product with a broken description stopped the hourly publish for half a day. No other listings went out.</div></div>
+<div class="sec"><h3>What I found</h3><div>`write_storefront` halts on any error. The storefront rejected a description over 4,000 characters, and the whole batch stopped.</div></div>
+<div class="sec"><h3>What I changed</h3><div><span class="empty">(empty)</span></div></div>
+<div class="sec"><h3>How I verified</h3><div><span class="empty">(empty)</span></div></div>
+<div class="flow"><svg xmlns="http://www.w3.org/2000/svg" width="520" height="576" viewBox="0 0 520 576" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Catalog publish flow">
+<defs><marker id="TKT-105-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#55606b"/></marker></defs>
+<rect width="100%" height="100%" fill="#fbfaf7"/>
+<text x="24" y="30" font-size="18" font-weight="bold" fill="#222">Catalog publish</text>
+<text x="24" y="48" font-size="12" fill="#666">integrations/catalog-publish.json · 4 steps</text>
+<path d="M260,134 C260,161 260,161 260,186" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-105-arrow)"/>
+<path d="M260,258 C260,285 260,285 260,310" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-105-arrow)"/>
+<path d="M260,382 C260,409 260,409 260,434" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-105-arrow)"/>
+<g><title>schedule: Every hour (on error: halt)</title>
+<rect x="150" y="64" width="220" height="70" rx="6" fill="#ffffff" stroke="#3b6ea5" stroke-width="2"/>
+<rect x="150" y="64" width="6" height="70" rx="2" fill="#3b6ea5"/>
+<text x="164" y="81" font-size="10" font-weight="bold" fill="#3b6ea5" letter-spacing="1">TRIGGER</text>
+<text x="362" y="81" font-size="10" fill="#888" text-anchor="end">schedule</text>
+<text x="164" y="101" font-size="13" fill="#222">Every hour</text>
+<rect x="164" y="110" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="170" y="122" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>fetch_catalog: Get changed products (on error: retry 2)</title>
+<rect x="150" y="188" width="220" height="70" rx="6" fill="#ffffff" stroke="#2f7d6d" stroke-width="2"/>
+<rect x="150" y="188" width="6" height="70" rx="2" fill="#2f7d6d"/>
+<text x="164" y="205" font-size="10" font-weight="bold" fill="#2f7d6d" letter-spacing="1">FETCH</text>
+<text x="362" y="205" font-size="10" fill="#888" text-anchor="end">fetch_catalog</text>
+<text x="164" y="225" font-size="13" fill="#222">Get changed products</text>
+<rect x="164" y="234" width="192" height="16" rx="3" fill="#f3d27a"/>
+<text x="170" y="246" font-size="11" fill="#333">on error: retry 2</text>
+</g>
+<g><title>to_storefront: Shape for storefront (on error: halt)</title>
+<rect x="150" y="312" width="220" height="70" rx="6" fill="#ffffff" stroke="#6b5ca5" stroke-width="2"/>
+<rect x="150" y="312" width="6" height="70" rx="2" fill="#6b5ca5"/>
+<text x="164" y="329" font-size="10" font-weight="bold" fill="#6b5ca5" letter-spacing="1">TRANSFORM</text>
+<text x="362" y="329" font-size="10" fill="#888" text-anchor="end">to_storefront</text>
+<text x="164" y="349" font-size="13" fill="#222">Shape for storefront</text>
+<rect x="164" y="358" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="170" y="370" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>write_storefront: Publish listings (on error: halt)</title>
+<rect x="150" y="436" width="220" height="70" rx="6" fill="#ffffff" stroke="#a53b5c" stroke-width="2"/>
+<rect x="150" y="436" width="6" height="70" rx="2" fill="#a53b5c"/>
+<text x="164" y="453" font-size="10" font-weight="bold" fill="#a53b5c" letter-spacing="1">WRITE</text>
+<text x="362" y="453" font-size="10" fill="#888" text-anchor="end">write_storefront</text>
+<text x="164" y="473" font-size="13" fill="#222">Publish listings</text>
+<rect x="164" y="482" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="170" y="494" font-size="11" fill="#333">on error: halt</text>
+</g>
+<text x="24" y="536" font-size="11" fill="#666">error policy:</text>
+<rect x="106" y="525" width="14" height="14" rx="3" fill="#f3d27a"/>
+<text x="125" y="536" font-size="11" fill="#444">retry</text>
+<rect x="176" y="525" width="14" height="14" rx="3" fill="#d9dde2"/>
+<text x="195" y="536" font-size="11" fill="#444">skip</text>
+<rect x="246" y="525" width="14" height="14" rx="3" fill="#e8a0a0"/>
+<text x="265" y="536" font-size="11" fill="#444">halt</text>
+</svg>
+</div>
+<p><a href="#">back to the list</a></p></section>
+<section class="ticket" id="TKT-106">
+<h2>TKT-106: Approval emails go to an approver who left</h2>
+<div class="meta">opened 2026-10-20 · in-progress · flow integrations/invoice-approval.json · <a href="data/TKT-106.json">raw data</a></div>
+<div class="sec"><h3>Problem</h3><div>Invoices with mismatched lines wait for days. The review email goes to an approver who left in September.</div></div>
+<div class="sec"><h3>What I found</h3><div>`notify_approver` reads a fixed approver list kept in the flow&#x27;s settings, not the client&#x27;s staff directory.</div></div>
+<div class="sec"><h3>What I changed</h3><div>Draft: read the approver from the directory group for the cost center. Not deployed.</div></div>
+<div class="sec"><h3>How I verified</h3><div><span class="empty">(empty)</span></div></div>
+<div class="flow"><svg xmlns="http://www.w3.org/2000/svg" width="524" height="824" viewBox="0 0 524 824" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Invoice approval routing flow">
+<defs><marker id="TKT-106-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#55606b"/></marker></defs>
+<rect width="100%" height="100%" fill="#fbfaf7"/>
+<text x="24" y="30" font-size="18" font-weight="bold" fill="#222">Invoice approval routing</text>
+<text x="24" y="48" font-size="12" fill="#666">integrations/invoice-approval.json · 7 steps</text>
+<path d="M262,134 C262,161 262,161 262,186" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-106-arrow)"/>
+<path d="M262,258 C262,285 262,285 262,310" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-106-arrow)"/>
+<path d="M262,382 C262,409 262,409 262,434" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-106-arrow)"/>
+<path d="M262,506 C262,533 134,533 134,558" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-106-arrow)"/>
+<text x="198" y="533" font-size="11" fill="#7a4a12" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="4">all lines match</text>
+<path d="M262,506 C262,533 390,533 390,558" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-106-arrow)"/>
+<text x="326" y="533" font-size="11" fill="#7a4a12" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="4">any mismatch</text>
+<path d="M134,630 C134,657 262,657 262,682" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-106-arrow)"/>
+<g><title>invoice_received: Invoice arrives in inbox (on error: halt)</title>
+<rect x="152" y="64" width="220" height="70" rx="6" fill="#ffffff" stroke="#3b6ea5" stroke-width="2"/>
+<rect x="152" y="64" width="6" height="70" rx="2" fill="#3b6ea5"/>
+<text x="166" y="81" font-size="10" font-weight="bold" fill="#3b6ea5" letter-spacing="1">TRIGGER</text>
+<text x="364" y="81" font-size="10" fill="#888" text-anchor="end">invoice_received</text>
+<text x="166" y="101" font-size="13" fill="#222">Invoice arrives in inbox</text>
+<rect x="166" y="110" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="172" y="122" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>fetch_po: Get matching purchase order (on error: retry 3)</title>
+<rect x="152" y="188" width="220" height="70" rx="6" fill="#ffffff" stroke="#2f7d6d" stroke-width="2"/>
+<rect x="152" y="188" width="6" height="70" rx="2" fill="#2f7d6d"/>
+<text x="166" y="205" font-size="10" font-weight="bold" fill="#2f7d6d" letter-spacing="1">FETCH</text>
+<text x="364" y="205" font-size="10" fill="#888" text-anchor="end">fetch_po</text>
+<text x="166" y="225" font-size="13" fill="#222">Get matching purchase order</text>
+<rect x="166" y="234" width="192" height="16" rx="3" fill="#f3d27a"/>
+<text x="172" y="246" font-size="11" fill="#333">on error: retry 3</text>
+</g>
+<g><title>match_lines: Match invoice lines to PO (on error: halt)</title>
+<rect x="152" y="312" width="220" height="70" rx="6" fill="#ffffff" stroke="#6b5ca5" stroke-width="2"/>
+<rect x="152" y="312" width="6" height="70" rx="2" fill="#6b5ca5"/>
+<text x="166" y="329" font-size="10" font-weight="bold" fill="#6b5ca5" letter-spacing="1">TRANSFORM</text>
+<text x="364" y="329" font-size="10" fill="#888" text-anchor="end">match_lines</text>
+<text x="166" y="349" font-size="13" fill="#222">Match invoice lines to PO</text>
+<rect x="166" y="358" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="172" y="370" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>route: Lines match? (on error: halt)</title>
+<rect x="152" y="436" width="220" height="70" rx="6" fill="#ffffff" stroke="#a5713b" stroke-width="2"/>
+<rect x="152" y="436" width="6" height="70" rx="2" fill="#a5713b"/>
+<text x="166" y="453" font-size="10" font-weight="bold" fill="#a5713b" letter-spacing="1">BRANCH</text>
+<text x="364" y="453" font-size="10" fill="#888" text-anchor="end">route</text>
+<text x="166" y="473" font-size="13" fill="#222">Lines match?</text>
+<rect x="166" y="482" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="172" y="494" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>write_approved: Mark approved in ERP (on error: retry 3)</title>
+<rect x="24" y="560" width="220" height="70" rx="6" fill="#ffffff" stroke="#a53b5c" stroke-width="2"/>
+<rect x="24" y="560" width="6" height="70" rx="2" fill="#a53b5c"/>
+<text x="38" y="577" font-size="10" font-weight="bold" fill="#a53b5c" letter-spacing="1">WRITE</text>
+<text x="236" y="577" font-size="10" fill="#888" text-anchor="end">write_approved</text>
+<text x="38" y="597" font-size="13" fill="#222">Mark approved in ERP</text>
+<rect x="38" y="606" width="192" height="16" rx="3" fill="#f3d27a"/>
+<text x="44" y="618" font-size="11" fill="#333">on error: retry 3</text>
+</g>
+<g><title>notify_ap: Tell payables team (on error: skip)</title>
+<rect x="152" y="684" width="220" height="70" rx="6" fill="#ffffff" stroke="#5c6b7a" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="152" y="684" width="6" height="70" rx="2" fill="#5c6b7a"/>
+<text x="166" y="701" font-size="10" font-weight="bold" fill="#5c6b7a" letter-spacing="1">NOTIFY</text>
+<text x="364" y="701" font-size="10" fill="#888" text-anchor="end">notify_ap</text>
+<text x="166" y="721" font-size="13" fill="#222">Tell payables team</text>
+<rect x="166" y="730" width="192" height="16" rx="3" fill="#d9dde2"/>
+<text x="172" y="742" font-size="11" fill="#333">on error: skip</text>
+</g>
+<g><title>notify_approver: Ask approver to review (on error: retry 2)</title>
+<rect x="280" y="560" width="220" height="70" rx="6" fill="#ffffff" stroke="#5c6b7a" stroke-width="2"/>
+<rect x="280" y="560" width="6" height="70" rx="2" fill="#5c6b7a"/>
+<text x="294" y="577" font-size="10" font-weight="bold" fill="#5c6b7a" letter-spacing="1">NOTIFY</text>
+<text x="492" y="577" font-size="10" fill="#888" text-anchor="end">notify_approver</text>
+<text x="294" y="597" font-size="13" fill="#222">Ask approver to review</text>
+<rect x="294" y="606" width="192" height="16" rx="3" fill="#f3d27a"/>
+<text x="300" y="618" font-size="11" fill="#333">on error: retry 2</text>
+</g>
+<text x="24" y="784" font-size="11" fill="#666">error policy:</text>
+<rect x="106" y="773" width="14" height="14" rx="3" fill="#f3d27a"/>
+<text x="125" y="784" font-size="11" fill="#444">retry</text>
+<rect x="176" y="773" width="14" height="14" rx="3" fill="#d9dde2"/>
+<text x="195" y="784" font-size="11" fill="#444">skip</text>
+<rect x="246" y="773" width="14" height="14" rx="3" fill="#e8a0a0"/>
+<text x="265" y="784" font-size="11" fill="#444">halt</text>
+</svg>
+</div>
+<p><a href="#">back to the list</a></p></section>
+<section class="ticket" id="TKT-107">
+<h2>TKT-107: Purchase-order lookups find nothing for some invoices</h2>
+<div class="meta">opened 2026-11-03 · closed 2026-11-06 · done · flow integrations/invoice-approval.json · <a href="data/TKT-107.json">raw data</a></div>
+<div class="sec"><h3>Problem</h3><div>About one invoice in ten goes to manual review with &quot;no matching PO&quot;, even though the PO exists.</div></div>
+<div class="sec"><h3>What I found</h3><div>`fetch_po` sends `po_number` as `&quot;{{invoice_received.po_number}} &quot;`, with a trailing space. The flow builder shows the field as a chip, so the space is invisible there. The PO system trims input on most search paths but not on the exact-match path used for POs with a letter suffix. Those are the ones that fail.</div></div>
+<div class="sec"><h3>What I changed</h3><div>Removed the trailing space. Added `q lint` to catch a reference with stray whitespace in any text field. The before copy of the artifact is in `sources/`.</div></div>
+<div class="sec"><h3>How I verified</h3><div>`q lint tickets/TKT-107/sources/invoice-approval.before.json` fails on the field; the fixed artifact passes. Replayed 25 invoices with suffixed POs in staging: 25 matched, 0 went to manual review.</div></div>
+<div class="flow"><svg xmlns="http://www.w3.org/2000/svg" width="524" height="824" viewBox="0 0 524 824" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Invoice approval routing flow">
+<defs><marker id="TKT-107-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#55606b"/></marker></defs>
+<rect width="100%" height="100%" fill="#fbfaf7"/>
+<text x="24" y="30" font-size="18" font-weight="bold" fill="#222">Invoice approval routing</text>
+<text x="24" y="48" font-size="12" fill="#666">integrations/invoice-approval.json · 7 steps</text>
+<path d="M262,134 C262,161 262,161 262,186" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-107-arrow)"/>
+<path d="M262,258 C262,285 262,285 262,310" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-107-arrow)"/>
+<path d="M262,382 C262,409 262,409 262,434" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-107-arrow)"/>
+<path d="M262,506 C262,533 134,533 134,558" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-107-arrow)"/>
+<text x="198" y="533" font-size="11" fill="#7a4a12" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="4">all lines match</text>
+<path d="M262,506 C262,533 390,533 390,558" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-107-arrow)"/>
+<text x="326" y="533" font-size="11" fill="#7a4a12" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="4">any mismatch</text>
+<path d="M134,630 C134,657 262,657 262,682" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-107-arrow)"/>
+<g><title>invoice_received: Invoice arrives in inbox (on error: halt)</title>
+<rect x="152" y="64" width="220" height="70" rx="6" fill="#ffffff" stroke="#3b6ea5" stroke-width="2"/>
+<rect x="152" y="64" width="6" height="70" rx="2" fill="#3b6ea5"/>
+<text x="166" y="81" font-size="10" font-weight="bold" fill="#3b6ea5" letter-spacing="1">TRIGGER</text>
+<text x="364" y="81" font-size="10" fill="#888" text-anchor="end">invoice_received</text>
+<text x="166" y="101" font-size="13" fill="#222">Invoice arrives in inbox</text>
+<rect x="166" y="110" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="172" y="122" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>fetch_po: Get matching purchase order (on error: retry 3)</title>
+<rect x="152" y="188" width="220" height="70" rx="6" fill="#ffffff" stroke="#2f7d6d" stroke-width="2"/>
+<rect x="152" y="188" width="6" height="70" rx="2" fill="#2f7d6d"/>
+<text x="166" y="205" font-size="10" font-weight="bold" fill="#2f7d6d" letter-spacing="1">FETCH</text>
+<text x="364" y="205" font-size="10" fill="#888" text-anchor="end">fetch_po</text>
+<text x="166" y="225" font-size="13" fill="#222">Get matching purchase order</text>
+<rect x="166" y="234" width="192" height="16" rx="3" fill="#f3d27a"/>
+<text x="172" y="246" font-size="11" fill="#333">on error: retry 3</text>
+</g>
+<g><title>match_lines: Match invoice lines to PO (on error: halt)</title>
+<rect x="152" y="312" width="220" height="70" rx="6" fill="#ffffff" stroke="#6b5ca5" stroke-width="2"/>
+<rect x="152" y="312" width="6" height="70" rx="2" fill="#6b5ca5"/>
+<text x="166" y="329" font-size="10" font-weight="bold" fill="#6b5ca5" letter-spacing="1">TRANSFORM</text>
+<text x="364" y="329" font-size="10" fill="#888" text-anchor="end">match_lines</text>
+<text x="166" y="349" font-size="13" fill="#222">Match invoice lines to PO</text>
+<rect x="166" y="358" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="172" y="370" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>route: Lines match? (on error: halt)</title>
+<rect x="152" y="436" width="220" height="70" rx="6" fill="#ffffff" stroke="#a5713b" stroke-width="2"/>
+<rect x="152" y="436" width="6" height="70" rx="2" fill="#a5713b"/>
+<text x="166" y="453" font-size="10" font-weight="bold" fill="#a5713b" letter-spacing="1">BRANCH</text>
+<text x="364" y="453" font-size="10" fill="#888" text-anchor="end">route</text>
+<text x="166" y="473" font-size="13" fill="#222">Lines match?</text>
+<rect x="166" y="482" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="172" y="494" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>write_approved: Mark approved in ERP (on error: retry 3)</title>
+<rect x="24" y="560" width="220" height="70" rx="6" fill="#ffffff" stroke="#a53b5c" stroke-width="2"/>
+<rect x="24" y="560" width="6" height="70" rx="2" fill="#a53b5c"/>
+<text x="38" y="577" font-size="10" font-weight="bold" fill="#a53b5c" letter-spacing="1">WRITE</text>
+<text x="236" y="577" font-size="10" fill="#888" text-anchor="end">write_approved</text>
+<text x="38" y="597" font-size="13" fill="#222">Mark approved in ERP</text>
+<rect x="38" y="606" width="192" height="16" rx="3" fill="#f3d27a"/>
+<text x="44" y="618" font-size="11" fill="#333">on error: retry 3</text>
+</g>
+<g><title>notify_ap: Tell payables team (on error: skip)</title>
+<rect x="152" y="684" width="220" height="70" rx="6" fill="#ffffff" stroke="#5c6b7a" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="152" y="684" width="6" height="70" rx="2" fill="#5c6b7a"/>
+<text x="166" y="701" font-size="10" font-weight="bold" fill="#5c6b7a" letter-spacing="1">NOTIFY</text>
+<text x="364" y="701" font-size="10" fill="#888" text-anchor="end">notify_ap</text>
+<text x="166" y="721" font-size="13" fill="#222">Tell payables team</text>
+<rect x="166" y="730" width="192" height="16" rx="3" fill="#d9dde2"/>
+<text x="172" y="742" font-size="11" fill="#333">on error: skip</text>
+</g>
+<g><title>notify_approver: Ask approver to review (on error: retry 2)</title>
+<rect x="280" y="560" width="220" height="70" rx="6" fill="#ffffff" stroke="#5c6b7a" stroke-width="2"/>
+<rect x="280" y="560" width="6" height="70" rx="2" fill="#5c6b7a"/>
+<text x="294" y="577" font-size="10" font-weight="bold" fill="#5c6b7a" letter-spacing="1">NOTIFY</text>
+<text x="492" y="577" font-size="10" fill="#888" text-anchor="end">notify_approver</text>
+<text x="294" y="597" font-size="13" fill="#222">Ask approver to review</text>
+<rect x="294" y="606" width="192" height="16" rx="3" fill="#f3d27a"/>
+<text x="300" y="618" font-size="11" fill="#333">on error: retry 2</text>
+</g>
+<text x="24" y="784" font-size="11" fill="#666">error policy:</text>
+<rect x="106" y="773" width="14" height="14" rx="3" fill="#f3d27a"/>
+<text x="125" y="784" font-size="11" fill="#444">retry</text>
+<rect x="176" y="773" width="14" height="14" rx="3" fill="#d9dde2"/>
+<text x="195" y="784" font-size="11" fill="#444">skip</text>
+<rect x="246" y="773" width="14" height="14" rx="3" fill="#e8a0a0"/>
+<text x="265" y="784" font-size="11" fill="#444">halt</text>
+</svg>
+</div>
+<p><a href="#">back to the list</a></p></section>
+<section class="ticket" id="TKT-108">
+<h2>TKT-108: PO lookups retry more than the flow allows</h2>
+<div class="meta">opened 2026-11-24 · open · flow integrations/invoice-approval.json · <a href="data/TKT-108.json">raw data</a></div>
+<div class="sec"><h3>Problem</h3><div>The PO system&#x27;s team says our flow hammers them during their nightly maintenance window.</div></div>
+<div class="sec"><h3>What I found</h3><div>Their access log shows 5 retries of one lookup inside a minute. The flow declares 3. Same stacking as TKT-104 is the first guess: the connector may retry on its own under the flow&#x27;s retry. Not confirmed.</div></div>
+<div class="sec"><h3>What I changed</h3><div><span class="empty">(empty)</span></div></div>
+<div class="sec"><h3>How I verified</h3><div><span class="empty">(empty)</span></div></div>
+<div class="flow"><svg xmlns="http://www.w3.org/2000/svg" width="524" height="824" viewBox="0 0 524 824" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Invoice approval routing flow">
+<defs><marker id="TKT-108-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#55606b"/></marker></defs>
+<rect width="100%" height="100%" fill="#fbfaf7"/>
+<text x="24" y="30" font-size="18" font-weight="bold" fill="#222">Invoice approval routing</text>
+<text x="24" y="48" font-size="12" fill="#666">integrations/invoice-approval.json · 7 steps</text>
+<path d="M262,134 C262,161 262,161 262,186" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-108-arrow)"/>
+<path d="M262,258 C262,285 262,285 262,310" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-108-arrow)"/>
+<path d="M262,382 C262,409 262,409 262,434" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-108-arrow)"/>
+<path d="M262,506 C262,533 134,533 134,558" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-108-arrow)"/>
+<text x="198" y="533" font-size="11" fill="#7a4a12" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="4">all lines match</text>
+<path d="M262,506 C262,533 390,533 390,558" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-108-arrow)"/>
+<text x="326" y="533" font-size="11" fill="#7a4a12" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="4">any mismatch</text>
+<path d="M134,630 C134,657 262,657 262,682" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#TKT-108-arrow)"/>
+<g><title>invoice_received: Invoice arrives in inbox (on error: halt)</title>
+<rect x="152" y="64" width="220" height="70" rx="6" fill="#ffffff" stroke="#3b6ea5" stroke-width="2"/>
+<rect x="152" y="64" width="6" height="70" rx="2" fill="#3b6ea5"/>
+<text x="166" y="81" font-size="10" font-weight="bold" fill="#3b6ea5" letter-spacing="1">TRIGGER</text>
+<text x="364" y="81" font-size="10" fill="#888" text-anchor="end">invoice_received</text>
+<text x="166" y="101" font-size="13" fill="#222">Invoice arrives in inbox</text>
+<rect x="166" y="110" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="172" y="122" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>fetch_po: Get matching purchase order (on error: retry 3)</title>
+<rect x="152" y="188" width="220" height="70" rx="6" fill="#ffffff" stroke="#2f7d6d" stroke-width="2"/>
+<rect x="152" y="188" width="6" height="70" rx="2" fill="#2f7d6d"/>
+<text x="166" y="205" font-size="10" font-weight="bold" fill="#2f7d6d" letter-spacing="1">FETCH</text>
+<text x="364" y="205" font-size="10" fill="#888" text-anchor="end">fetch_po</text>
+<text x="166" y="225" font-size="13" fill="#222">Get matching purchase order</text>
+<rect x="166" y="234" width="192" height="16" rx="3" fill="#f3d27a"/>
+<text x="172" y="246" font-size="11" fill="#333">on error: retry 3</text>
+</g>
+<g><title>match_lines: Match invoice lines to PO (on error: halt)</title>
+<rect x="152" y="312" width="220" height="70" rx="6" fill="#ffffff" stroke="#6b5ca5" stroke-width="2"/>
+<rect x="152" y="312" width="6" height="70" rx="2" fill="#6b5ca5"/>
+<text x="166" y="329" font-size="10" font-weight="bold" fill="#6b5ca5" letter-spacing="1">TRANSFORM</text>
+<text x="364" y="329" font-size="10" fill="#888" text-anchor="end">match_lines</text>
+<text x="166" y="349" font-size="13" fill="#222">Match invoice lines to PO</text>
+<rect x="166" y="358" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="172" y="370" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>route: Lines match? (on error: halt)</title>
+<rect x="152" y="436" width="220" height="70" rx="6" fill="#ffffff" stroke="#a5713b" stroke-width="2"/>
+<rect x="152" y="436" width="6" height="70" rx="2" fill="#a5713b"/>
+<text x="166" y="453" font-size="10" font-weight="bold" fill="#a5713b" letter-spacing="1">BRANCH</text>
+<text x="364" y="453" font-size="10" fill="#888" text-anchor="end">route</text>
+<text x="166" y="473" font-size="13" fill="#222">Lines match?</text>
+<rect x="166" y="482" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="172" y="494" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>write_approved: Mark approved in ERP (on error: retry 3)</title>
+<rect x="24" y="560" width="220" height="70" rx="6" fill="#ffffff" stroke="#a53b5c" stroke-width="2"/>
+<rect x="24" y="560" width="6" height="70" rx="2" fill="#a53b5c"/>
+<text x="38" y="577" font-size="10" font-weight="bold" fill="#a53b5c" letter-spacing="1">WRITE</text>
+<text x="236" y="577" font-size="10" fill="#888" text-anchor="end">write_approved</text>
+<text x="38" y="597" font-size="13" fill="#222">Mark approved in ERP</text>
+<rect x="38" y="606" width="192" height="16" rx="3" fill="#f3d27a"/>
+<text x="44" y="618" font-size="11" fill="#333">on error: retry 3</text>
+</g>
+<g><title>notify_ap: Tell payables team (on error: skip)</title>
+<rect x="152" y="684" width="220" height="70" rx="6" fill="#ffffff" stroke="#5c6b7a" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="152" y="684" width="6" height="70" rx="2" fill="#5c6b7a"/>
+<text x="166" y="701" font-size="10" font-weight="bold" fill="#5c6b7a" letter-spacing="1">NOTIFY</text>
+<text x="364" y="701" font-size="10" fill="#888" text-anchor="end">notify_ap</text>
+<text x="166" y="721" font-size="13" fill="#222">Tell payables team</text>
+<rect x="166" y="730" width="192" height="16" rx="3" fill="#d9dde2"/>
+<text x="172" y="742" font-size="11" fill="#333">on error: skip</text>
+</g>
+<g><title>notify_approver: Ask approver to review (on error: retry 2)</title>
+<rect x="280" y="560" width="220" height="70" rx="6" fill="#ffffff" stroke="#5c6b7a" stroke-width="2"/>
+<rect x="280" y="560" width="6" height="70" rx="2" fill="#5c6b7a"/>
+<text x="294" y="577" font-size="10" font-weight="bold" fill="#5c6b7a" letter-spacing="1">NOTIFY</text>
+<text x="492" y="577" font-size="10" fill="#888" text-anchor="end">notify_approver</text>
+<text x="294" y="597" font-size="13" fill="#222">Ask approver to review</text>
+<rect x="294" y="606" width="192" height="16" rx="3" fill="#f3d27a"/>
+<text x="300" y="618" font-size="11" fill="#333">on error: retry 2</text>
+</g>
+<text x="24" y="784" font-size="11" fill="#666">error policy:</text>
+<rect x="106" y="773" width="14" height="14" rx="3" fill="#f3d27a"/>
+<text x="125" y="784" font-size="11" fill="#444">retry</text>
+<rect x="176" y="773" width="14" height="14" rx="3" fill="#d9dde2"/>
+<text x="195" y="784" font-size="11" fill="#444">skip</text>
+<rect x="246" y="773" width="14" height="14" rx="3" fill="#e8a0a0"/>
+<text x="265" y="784" font-size="11" fill="#444">halt</text>
+</svg>
+</div>
+<p><a href="#">back to the list</a></p></section>
+</main></body></html>

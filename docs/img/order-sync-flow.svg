@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="700" viewBox="0 0 520 700" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Order sync: storefront to warehouse flow">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#55606b"/></marker></defs>
+<rect width="100%" height="100%" fill="#fbfaf7"/>
+<text x="24" y="30" font-size="18" font-weight="bold" fill="#222">Order sync: storefront to warehouse</text>
+<text x="24" y="48" font-size="12" fill="#666">integrations/order-sync.json · 5 steps</text>
+<path d="M260,134 C260,161 260,161 260,186" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M260,258 C260,285 260,285 260,310" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M260,382 C260,409 260,409 260,434" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M260,506 C260,533 260,533 260,558" fill="none" stroke="#55606b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<g><title>new_order: New storefront order (on error: halt)</title>
+<rect x="150" y="64" width="220" height="70" rx="6" fill="#ffffff" stroke="#3b6ea5" stroke-width="2"/>
+<rect x="150" y="64" width="6" height="70" rx="2" fill="#3b6ea5"/>
+<text x="164" y="81" font-size="10" font-weight="bold" fill="#3b6ea5" letter-spacing="1">TRIGGER</text>
+<text x="362" y="81" font-size="10" fill="#888" text-anchor="end">new_order</text>
+<text x="164" y="101" font-size="13" fill="#222">New storefront order</text>
+<rect x="164" y="110" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="170" y="122" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>fetch_order: Get full order (on error: retry 3)</title>
+<rect x="150" y="188" width="220" height="70" rx="6" fill="#ffffff" stroke="#2f7d6d" stroke-width="2"/>
+<rect x="150" y="188" width="6" height="70" rx="2" fill="#2f7d6d"/>
+<text x="164" y="205" font-size="10" font-weight="bold" fill="#2f7d6d" letter-spacing="1">FETCH</text>
+<text x="362" y="205" font-size="10" fill="#888" text-anchor="end">fetch_order</text>
+<text x="164" y="225" font-size="13" fill="#222">Get full order</text>
+<rect x="164" y="234" width="192" height="16" rx="3" fill="#f3d27a"/>
+<text x="170" y="246" font-size="11" fill="#333">on error: retry 3</text>
+</g>
+<g><title>map_to_warehouse: Map to warehouse format (on error: halt)</title>
+<rect x="150" y="312" width="220" height="70" rx="6" fill="#ffffff" stroke="#6b5ca5" stroke-width="2"/>
+<rect x="150" y="312" width="6" height="70" rx="2" fill="#6b5ca5"/>
+<text x="164" y="329" font-size="10" font-weight="bold" fill="#6b5ca5" letter-spacing="1">TRANSFORM</text>
+<text x="362" y="329" font-size="10" fill="#888" text-anchor="end">map_to_warehouse</text>
+<text x="164" y="349" font-size="13" fill="#222">Map to warehouse format</text>
+<rect x="164" y="358" width="192" height="16" rx="3" fill="#e8a0a0"/>
+<text x="170" y="370" font-size="11" fill="#333">on error: halt</text>
+</g>
+<g><title>write_order: Create warehouse order (on error: retry 3)</title>
+<rect x="150" y="436" width="220" height="70" rx="6" fill="#ffffff" stroke="#a53b5c" stroke-width="2"/>
+<rect x="150" y="436" width="6" height="70" rx="2" fill="#a53b5c"/>
+<text x="164" y="453" font-size="10" font-weight="bold" fill="#a53b5c" letter-spacing="1">WRITE</text>
+<text x="362" y="453" font-size="10" fill="#888" text-anchor="end">write_order</text>
+<text x="164" y="473" font-size="13" fill="#222">Create warehouse order</text>
+<rect x="164" y="482" width="192" height="16" rx="3" fill="#f3d27a"/>
+<text x="170" y="494" font-size="11" fill="#333">on error: retry 3</text>
+</g>
+<g><title>notify_sales: Post to sales channel (on error: skip)</title>
+<rect x="150" y="560" width="220" height="70" rx="6" fill="#ffffff" stroke="#5c6b7a" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="150" y="560" width="6" height="70" rx="2" fill="#5c6b7a"/>
+<text x="164" y="577" font-size="10" font-weight="bold" fill="#5c6b7a" letter-spacing="1">NOTIFY</text>
+<text x="362" y="577" font-size="10" fill="#888" text-anchor="end">notify_sales</text>
+<text x="164" y="597" font-size="13" fill="#222">Post to sales channel</text>
+<rect x="164" y="606" width="192" height="16" rx="3" fill="#d9dde2"/>
+<text x="170" y="618" font-size="11" fill="#333">on error: skip</text>
+</g>
+<text x="24" y="660" font-size="11" fill="#666">error policy:</text>
+<rect x="106" y="649" width="14" height="14" rx="3" fill="#f3d27a"/>
+<text x="125" y="660" font-size="11" fill="#444">retry</text>
+<rect x="176" y="649" width="14" height="14" rx="3" fill="#d9dde2"/>
+<text x="195" y="660" font-size="11" fill="#444">skip</text>
+<rect x="246" y="649" width="14" height="14" rx="3" fill="#e8a0a0"/>
+<text x="265" y="660" font-size="11" fill="#444">halt</text>
+</svg>

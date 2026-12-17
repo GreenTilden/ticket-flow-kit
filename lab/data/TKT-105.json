@@ -1,0 +1,54 @@
+{
+ "closed": "",
+ "flow": {
+  "name": "catalog-publish",
+  "steps": [
+   {
+    "action": "trigger",
+    "id": "schedule",
+    "label": "Every hour",
+    "next": [
+     "fetch_catalog"
+    ],
+    "on_error": "halt"
+   },
+   {
+    "action": "fetch",
+    "id": "fetch_catalog",
+    "label": "Get changed products",
+    "next": [
+     "to_storefront"
+    ],
+    "on_error": "retry 2"
+   },
+   {
+    "action": "transform",
+    "id": "to_storefront",
+    "label": "Shape for storefront",
+    "next": [
+     "write_storefront"
+    ],
+    "on_error": "halt"
+   },
+   {
+    "action": "write",
+    "id": "write_storefront",
+    "label": "Publish listings",
+    "next": [],
+    "on_error": "halt"
+   }
+  ],
+  "title": "Catalog publish"
+ },
+ "id": "TKT-105",
+ "integration": "integrations/catalog-publish.json",
+ "opened": "2026-10-02",
+ "sections": {
+  "How I verified": "",
+  "Problem": "One product with a broken description stopped the hourly publish for half a day. No other listings went out.",
+  "What I changed": "",
+  "What I found": "`write_storefront` halts on any error. The storefront rejected a description over 4,000 characters, and the whole batch stopped."
+ },
+ "status": "waiting",
+ "title": "Catalog publish stops on one bad product"
+}

@@ -1,0 +1,127 @@
+{
+  "format": "tfk-flow/1",
+  "name": "invoice-approval",
+  "title": "Invoice approval routing",
+  "steps": [
+    {
+      "id": "invoice_received",
+      "action": "trigger",
+      "label": "Invoice arrives in inbox",
+      "outputs": [
+        "invoice"
+      ],
+      "next": [
+        "fetch_po"
+      ],
+      "on_error": {
+        "policy": "halt"
+      }
+    },
+    {
+      "id": "fetch_po",
+      "action": "fetch",
+      "label": "Get matching purchase order",
+      "inputs": [
+        "invoice"
+      ],
+      "outputs": [
+        "po"
+      ],
+      "next": [
+        "match_lines"
+      ],
+      "on_error": {
+        "policy": "retry",
+        "retries": 3
+      },
+      "params": {
+        "po_number": "{{invoice_received.po_number}} "
+      }
+    },
+    {
+      "id": "match_lines",
+      "action": "transform",
+      "label": "Match invoice lines to PO",
+      "inputs": [
+        "invoice",
+        "po"
+      ],
+      "outputs": [
+        "match"
+      ],
+      "next": [
+        "route"
+      ],
+      "on_error": {
+        "policy": "halt"
+      }
+    },
+    {
+      "id": "route",
+      "action": "branch",
+      "label": "Lines match?",
+      "inputs": [
+        "match"
+      ],
+      "next": [
+        {
+          "to": "write_approved",
+          "when": "all lines match"
+        },
+        {
+          "to": "notify_approver",
+          "when": "any mismatch"
+        }
+      ],
+      "on_error": {
+        "policy": "halt"
+      }
+    },
+    {
+      "id": "write_approved",
+      "action": "write",
+      "label": "Mark approved in ERP",
+      "inputs": [
+        "invoice"
+      ],
+      "outputs": [
+        "approval_id"
+      ],
+      "next": [
+        "notify_ap"
+      ],
+      "on_error": {
+        "policy": "retry",
+        "retries": 3
+      }
+    },
+    {
+      "id": "notify_ap",
+      "action": "notify",
+      "label": "Tell payables team",
+      "inputs": [
+        "approval_id"
+      ],
+      "next": [],
+      "on_error": {
+        "policy": "skip"
+      }
+    },
+    {
+      "id": "notify_approver",
+      "action": "notify",
+      "label": "Ask approver to review",
+      "inputs": [
+        "match"
+      ],
+      "next": [],
+      "on_error": {
+        "policy": "retry",
+        "retries": 2
+      },
+      "params": {
+        "subject": "Invoice {{invoice_received.invoice_number}} needs review"
+      }
+    }
+  ]
+}

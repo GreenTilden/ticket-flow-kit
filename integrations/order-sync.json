@@ -1,0 +1,93 @@
+{
+  "format": "tfk-flow/1",
+  "name": "order-sync",
+  "title": "Order sync: storefront to warehouse",
+  "steps": [
+    {
+      "id": "new_order",
+      "action": "trigger",
+      "label": "New storefront order",
+      "outputs": [
+        "order_id"
+      ],
+      "next": [
+        "fetch_order"
+      ],
+      "on_error": {
+        "policy": "halt"
+      }
+    },
+    {
+      "id": "fetch_order",
+      "action": "fetch",
+      "label": "Get full order",
+      "inputs": [
+        "order_id"
+      ],
+      "outputs": [
+        "order"
+      ],
+      "next": [
+        "map_to_warehouse"
+      ],
+      "on_error": {
+        "policy": "retry",
+        "retries": 3
+      }
+    },
+    {
+      "id": "map_to_warehouse",
+      "action": "transform",
+      "label": "Map to warehouse format",
+      "inputs": [
+        "order"
+      ],
+      "outputs": [
+        "wh_order"
+      ],
+      "next": [
+        "write_order"
+      ],
+      "on_error": {
+        "policy": "halt"
+      }
+    },
+    {
+      "id": "write_order",
+      "action": "write",
+      "label": "Create warehouse order",
+      "inputs": [
+        "wh_order",
+        "order_id"
+      ],
+      "outputs": [
+        "wh_order_id"
+      ],
+      "next": [
+        "notify_sales"
+      ],
+      "on_error": {
+        "policy": "retry",
+        "retries": 3
+      },
+      "params": {
+        "idempotency_key": "{{new_order.order_id}}"
+      }
+    },
+    {
+      "id": "notify_sales",
+      "action": "notify",
+      "label": "Post to sales channel",
+      "inputs": [
+        "wh_order_id"
+      ],
+      "next": [],
+      "on_error": {
+        "policy": "skip"
+      },
+      "params": {
+        "message": "Order {{new_order.order_id}} sent to warehouse as {{write_order.wh_order_id}}"
+      }
+    }
+  ]
+}

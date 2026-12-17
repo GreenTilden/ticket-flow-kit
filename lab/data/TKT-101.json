@@ -1,0 +1,63 @@
+{
+ "closed": "2026-08-07",
+ "flow": {
+  "name": "return-label",
+  "steps": [
+   {
+    "action": "trigger",
+    "id": "return_requested",
+    "label": "Customer asks for a return",
+    "next": [
+     "fetch_order"
+    ],
+    "on_error": "halt"
+   },
+   {
+    "action": "fetch",
+    "id": "fetch_order",
+    "label": "Get order and address",
+    "next": [
+     "build_label"
+    ],
+    "on_error": "retry 2"
+   },
+   {
+    "action": "transform",
+    "id": "build_label",
+    "label": "Build carrier label request",
+    "next": [
+     "write_label"
+    ],
+    "on_error": "halt"
+   },
+   {
+    "action": "write",
+    "id": "write_label",
+    "label": "Buy return label",
+    "next": [
+     "email_customer"
+    ],
+    "on_error": "retry 3"
+   },
+   {
+    "action": "notify",
+    "id": "email_customer",
+    "label": "Email label to customer",
+    "next": [],
+    "on_error": "skip"
+   }
+  ],
+  "title": "Return label"
+ },
+ "id": "TKT-101",
+ "integration": "integrations/return-label.json",
+ "opened": "2026-08-04",
+ "sections": {
+  "How I verified": "Replayed the 31 affected orders through the flow in the carrier sandbox. All 31 labels carry the delivery address. Replayed 20 orders with matching addresses: no change in output.",
+  "Problem": "Customers who ship to a different address get a return label addressed to where the card is billed. Carrier pickups fail and the customer calls support.",
+  "What I changed": "Mapped `ship_from` to `order.delivery_address`, with no fallback. A missing delivery address now halts the step instead of guessing.",
+  "What I found": "`build_label` maps `ship_from` from `order.billing_address`. The storefront renamed its shipping block from `shipping` to `delivery` in July, and the mapping fell back to billing when `shipping` came back empty. 31 of the last 200 return labels had the wrong address."
+ },
+ "status": "done",
+ "title": "Return labels print the billing address"
+}

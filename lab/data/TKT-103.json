@@ -1,0 +1,82 @@
+{
+ "closed": "2026-09-04",
+ "flow": {
+  "name": "inventory-reconcile",
+  "steps": [
+   {
+    "action": "trigger",
+    "id": "nightly",
+    "label": "Every night at 02:00",
+    "next": [
+     "fetch_counts"
+    ],
+    "on_error": "halt"
+   },
+   {
+    "action": "fetch",
+    "id": "fetch_counts",
+    "label": "Get warehouse counts",
+    "next": [
+     "fetch_book"
+    ],
+    "on_error": "retry 3"
+   },
+   {
+    "action": "fetch",
+    "id": "fetch_book",
+    "label": "Get book inventory",
+    "next": [
+     "diff_counts"
+    ],
+    "on_error": "retry 3"
+   },
+   {
+    "action": "transform",
+    "id": "diff_counts",
+    "label": "Diff counts per SKU",
+    "next": [
+     "over_tolerance"
+    ],
+    "on_error": "halt"
+   },
+   {
+    "action": "branch",
+    "id": "over_tolerance",
+    "label": "Any SKU off by more than 2%?",
+    "next": [
+     "write_adjustments",
+     "notify_ops"
+    ],
+    "on_error": "halt"
+   },
+   {
+    "action": "write",
+    "id": "write_adjustments",
+    "label": "Post count adjustments",
+    "next": [
+     "notify_ops"
+    ],
+    "on_error": "halt"
+   },
+   {
+    "action": "notify",
+    "id": "notify_ops",
+    "label": "Morning summary to ops",
+    "next": [],
+    "on_error": "skip"
+   }
+  ],
+  "title": "Nightly inventory reconcile"
+ },
+ "id": "TKT-103",
+ "integration": "integrations/inventory-reconcile.json",
+ "opened": "2026-09-01",
+ "sections": {
+  "How I verified": "Ran the reconcile against the 2026-09-02 snapshot: 14 SKUs flagged, down from 1,904. Ops counted 5 of the 14 by hand and all 5 were real differences.",
+  "Problem": "The morning summary lists 1,900 SKUs as off by more than 2%. Ops stopped reading it.",
+  "What I changed": "`diff_counts` now converts cases to units with the pack size from the product record before it compares. SKUs with no pack size halt the run and get named in the error.",
+  "What I found": "The warehouse started reporting counts in cases for bulk SKUs on 2026-08-30. Book inventory is in single units. `diff_counts` compares the two numbers as if they share a unit."
+ },
+ "status": "done",
+ "title": "Nightly reconcile flags every SKU"
+}

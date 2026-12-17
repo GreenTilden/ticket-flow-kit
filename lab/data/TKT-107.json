@@ -1,0 +1,80 @@
+{
+ "closed": "2026-11-06",
+ "flow": {
+  "name": "invoice-approval",
+  "steps": [
+   {
+    "action": "trigger",
+    "id": "invoice_received",
+    "label": "Invoice arrives in inbox",
+    "next": [
+     "fetch_po"
+    ],
+    "on_error": "halt"
+   },
+   {
+    "action": "fetch",
+    "id": "fetch_po",
+    "label": "Get matching purchase order",
+    "next": [
+     "match_lines"
+    ],
+    "on_error": "retry 3"
+   },
+   {
+    "action": "transform",
+    "id": "match_lines",
+    "label": "Match invoice lines to PO",
+    "next": [
+     "route"
+    ],
+    "on_error": "halt"
+   },
+   {
+    "action": "branch",
+    "id": "route",
+    "label": "Lines match?",
+    "next": [
+     "write_approved",
+     "notify_approver"
+    ],
+    "on_error": "halt"
+   },
+   {
+    "action": "write",
+    "id": "write_approved",
+    "label": "Mark approved in ERP",
+    "next": [
+     "notify_ap"
+    ],
+    "on_error": "retry 3"
+   },
+   {
+    "action": "notify",
+    "id": "notify_ap",
+    "label": "Tell payables team",
+    "next": [],
+    "on_error": "skip"
+   },
+   {
+    "action": "notify",
+    "id": "notify_approver",
+    "label": "Ask approver to review",
+    "next": [],
+    "on_error": "retry 2"
+   }
+  ],
+  "title": "Invoice approval routing"
+ },
+ "id": "TKT-107",
+ "integration": "integrations/invoice-approval.json",
+ "opened": "2026-11-03",
+ "sections": {
+  "How I verified": "`q lint tickets/TKT-107/sources/invoice-approval.before.json` fails on the field; the fixed artifact passes. Replayed 25 invoices with suffixed POs in staging: 25 matched, 0 went to manual review.",
+  "Problem": "About one invoice in ten goes to manual review with \"no matching PO\", even though the PO exists.",
+  "What I changed": "Removed the trailing space. Added `q lint` to catch a reference with stray whitespace in any text field. The before copy of the artifact is in `sources/`.",
+  "What I found": "`fetch_po` sends `po_number` as `\"{{invoice_received.po_number}} \"`, with a trailing space. The flow builder shows the field as a chip, so the space is invisible there. The PO system trims input on most search paths but not on the exact-match path used for POs with a letter suffix. Those are the ones that fail."
+ },
+ "status": "done",
+ "title": "Purchase-order lookups find nothing for some invoices"
+}

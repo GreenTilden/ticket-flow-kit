@@ -1,0 +1,89 @@
+{
+  "format": "tfk-flow/1",
+  "name": "return-label",
+  "title": "Return label",
+  "steps": [
+    {
+      "id": "return_requested",
+      "action": "trigger",
+      "label": "Customer asks for a return",
+      "outputs": [
+        "order_id"
+      ],
+      "next": [
+        "fetch_order"
+      ],
+      "on_error": {
+        "policy": "halt"
+      }
+    },
+    {
+      "id": "fetch_order",
+      "action": "fetch",
+      "label": "Get order and address",
+      "inputs": [
+        "order_id"
+      ],
+      "outputs": [
+        "order"
+      ],
+      "next": [
+        "build_label"
+      ],
+      "on_error": {
+        "policy": "retry",
+        "retries": 2
+      }
+    },
+    {
+      "id": "build_label",
+      "action": "transform",
+      "label": "Build carrier label request",
+      "inputs": [
+        "order"
+      ],
+      "outputs": [
+        "label_req"
+      ],
+      "next": [
+        "write_label"
+      ],
+      "on_error": {
+        "policy": "halt"
+      }
+    },
+    {
+      "id": "write_label",
+      "action": "write",
+      "label": "Buy return label",
+      "inputs": [
+        "label_req"
+      ],
+      "outputs": [
+        "label_pdf"
+      ],
+      "next": [
+        "email_customer"
+      ],
+      "on_error": {
+        "policy": "retry",
+        "retries": 3
+      }
+    },
+    {
+      "id": "email_customer",
+      "action": "notify",
+      "label": "Email label to customer",
+      "inputs": [
+        "label_pdf"
+      ],
+      "next": [],
+      "on_error": {
+        "policy": "skip"
+      },
+      "params": {
+        "subject": "Your return label for order {{return_requested.order_id}}"
+      }
+    }
+  ]
+}
