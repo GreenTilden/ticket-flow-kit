@@ -227,7 +227,7 @@ Every check answers pass, fail, or could-not-check. A check with nothing to look
 
 Exit codes: `0` done, and any check passed. `1` a check failed, or `q` refused. `2` bad arguments or a bad input file; the message names which. `3` could not check.
 
-Generated pages (`lab/`, `site/`) escape every string that comes from a ticket or artifact. They carry a Content-Security-Policy that forbids scripts and requests to other hosts. A link becomes clickable only for http, https, or a relative path. `q kb` copies other files only from an allowlist: raster images (.png, .jpg, .gif) from anywhere, and SVG only from `docs/img/`. An SVG can carry script, so a file such as a client's SVG in a ticket's `sources/` is skipped and named in the output.
+Generated pages (`lab/`, `site/`) escape every string that comes from a ticket or artifact. They carry a Content-Security-Policy that forbids scripts and requests to other hosts. A link becomes clickable only for http, https, or a relative path. `q kb` copies other files only from an allowlist: raster images (.png, .jpg, .gif) from anywhere, and SVG only from `docs/img/`. An SVG can carry script, so a file such as a client's SVG in a ticket's `sources/` is skipped and named in the output. A symbolic link is never followed, so nothing outside the repo reaches `site/`.
 
 ## The flow format
 

@@ -257,7 +257,10 @@ def cmd_kb(args, out):
     written, unchanged = kbmod.build(args.root, skipped=skipped)
     print(f"site/: {written} pages written, {unchanged} unchanged.", file=out)
     for rel in skipped:
-        print(f"skipped {rel}: an SVG outside docs/img/ can carry script, so it is not copied.", file=out)
+        if os.path.islink(os.path.join(args.root, rel)):
+            print(f"skipped {rel}: a symbolic link can point outside the repo, so it is not followed.", file=out)
+        else:
+            print(f"skipped {rel}: an SVG outside docs/img/ can carry script, so it is not copied.", file=out)
     print("Open site/index.html in a browser.", file=out)
     return EXIT_OK
 

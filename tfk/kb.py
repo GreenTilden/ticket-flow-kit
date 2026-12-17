@@ -17,6 +17,7 @@ Files other than Markdown are copied only from an allowlist. Raster images
 (.png, .jpg, .jpeg, .gif) are inert and copy from anywhere. An SVG can carry
 script, so only the repo's own drawings in docs/img/ are copied; an SVG
 anywhere else, such as a client file in a ticket's sources/, is skipped.
+A symbolic link is never followed, so nothing outside the repo reaches site/.
 """
 
 import datetime as dt
@@ -193,6 +194,10 @@ def build(root, dest=None, skipped=None):
     want = {}
     copies = []
     for rel in _sources(root):
+        if os.path.islink(os.path.join(root, rel)):
+            if skipped is not None:
+                skipped.append(rel)
+            continue
         if not rel.endswith(".md"):
             if copy_allowed(rel):
                 copies.append(rel)

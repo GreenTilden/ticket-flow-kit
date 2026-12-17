@@ -245,6 +245,30 @@ class KbCopyAllowlist(unittest.TestCase):
         finally:
             q.cleanup()
 
+    def test_symlink_is_never_followed(self):
+        """F-135L-264: a sources/ link named .png or .md must not pull an outside file into site/."""
+        q = TempQueue()
+        outside = TempQueue()
+        try:
+            q.write("tickets/INDEX.md", INDEX_MD)
+            q.ticket("TKT-1")
+            outside.write("secret.txt", "canary")
+            q.write("tickets/TKT-1/sources/.keep", "kept\n")
+            os.symlink(outside.path("secret.txt"), q.path("tickets", "TKT-1", "sources", "shot.png"))
+            os.symlink(outside.path("secret.txt"), q.path("tickets", "TKT-1", "sources", "notes.md"))
+            dest = q.path("site")
+            skipped = []
+            kb.build(q.root, dest, skipped=skipped)
+            for name in ("shot.png", "notes.html"):
+                self.assertFalse(os.path.exists(os.path.join(dest, "tickets", "TKT-1", "sources", name)), name)
+            self.assertEqual(len(skipped), 2)
+            shutil.rmtree(dest)
+            code, text = run(q.root, "kb")
+            self.assertIn("shot.png: a symbolic link can point outside the repo", text)
+        finally:
+            q.cleanup()
+            outside.cleanup()
+
 
 class RendererEdges(unittest.TestCase):
     """F-135L-260."""
