@@ -172,7 +172,7 @@ $ bin/q audit
 6. pass            every action item is well formed and cites retros that exist
    6 items, 2 checked; ids unique, every citation is a retro that exists.
 7. pass            nothing cites a ticket or action item dated after it
-   19 dated citations across 5 retros, 6 action items and 15 analysis entries; none cites anything dated after it.
+   20 dated citations across 5 retros, 6 action items and 15 analysis entries; none cites anything dated after it.
 
 overall: pass. This is a report; it blocks nothing.
 (exit 0)

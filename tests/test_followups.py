@@ -93,6 +93,46 @@ class Timeline(QueueCase):
         self.assertEqual(state, PASS, ev)
 
 
+class TimelineGaps(QueueCase):
+    """F-135L-263: a citation the check cannot date is could-not-check, never a silent pass."""
+
+    def state(self):
+        return audit.check_timeline(self.q.root)
+
+    def test_analysis_entry_with_an_impossible_date_fails(self):
+        self.q.write("tickets/TKT-1/analysis.md", "# a\n\n## 2026-10-02\n\n- ok\n\n## 2026-02-30\n\n- TKT-2 again.\n")
+        state, ev = self.state()
+        self.assertEqual(state, FAIL)
+        self.assertIn("'## 2026-02-30' is not a real date", ev[0])
+
+    def test_analysis_text_before_the_first_entry_could_not_check(self):
+        self.q.write("tickets/TKT-1/analysis.md", "# a\n\nSee TKT-2.\n\n## 2026-10-02\n\n- ok\n")
+        state, ev = self.state()
+        self.assertEqual(state, COULD_NOT_CHECK)
+        self.assertIn("before the first dated entry cites TKT-2", ev[0])
+
+    def test_ticket_with_no_dated_row_could_not_check(self):
+        self.q.ticket("TKT-3", status="open", opened="2026-10-01", extra_body="")
+        path = self.q.path("tickets", "TKT-3", "ticket.md")
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read().replace("| 2026-10-01 | open | |\n", "").replace("A cause.", "Like TKT-2.")
+        self.q.write("tickets/TKT-3/ticket.md", text)
+        state, ev = self.state()
+        self.assertEqual(state, COULD_NOT_CHECK)
+        self.assertIn("tickets/TKT-3/ticket.md (no dated state history row", ev[0])
+
+    def test_state_history_note_is_judged_by_its_own_row_date(self):
+        self.q.write("retros/ACTION-ITEMS.md", HEAD + "- [ ] **AI-01** · for: any · raised by: [r](TKT-1.md) · Do it.\n")
+        self.q.ticket("TKT-2", status="in-progress", opened="2026-10-10",
+                      extra_body="| 2026-10-11 | in-progress | picked up AI-01 |\n")
+        self.assertEqual(self.state()[0], PASS)
+        self.q.ticket("TKT-0", status="done", verified="Checked.", opened="2026-09-01", closed="2026-10-20",
+                      extra_body="| 2026-09-02 | in-progress | picked up AI-01 |\n")
+        state, ev = self.state()
+        self.assertEqual(state, FAIL)
+        self.assertIn("state history row (2026-09-02) cites AI-01", ev[0])
+
+
 class Backlog(QueueCase):
     """F-135L-256: ACTION-ITEMS ids are unique and every citation is a retro that exists."""
 

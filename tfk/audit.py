@@ -224,7 +224,7 @@ def check_timeline(root):
     """Nothing cites a ticket that had not opened yet, or an action item not yet raised."""
     tickets = {t.id: t for t in load_all(root)}
     opened = {tid: _date(t.opened) for tid, t in tickets.items()}
-    ev, checked = [], 0
+    ev, checked, unjudged = [], 0, []
     retro_dates = {}
     for tid in tickets:
         retro = retromod.load(root, tid)
@@ -261,6 +261,12 @@ def check_timeline(root):
                     ev.append(f"{where} ({when}) cites {ref}, which was raised on {raised[ref]}. "
                               "Move the date, or drop the citation.")
 
+    def undated(text, where, self_id=None):
+        refs = sorted(r for r in set(ID_RE.findall(text)) if r != self_id and (opened.get(r) or r in raised))
+        if refs:
+            unjudged.append(f"{where} cites {', '.join(refs)} with no date to compare. "
+                            "Move the citation under a dated entry or row.")
+
     for tid, d in retro_dates.items():
         _, body = retromod.frontmatter.parse(_read(root, f"retros/{tid}.md"))
         cites(body, d, f"retros/{tid}.md", self_id=tid)
@@ -279,26 +285,39 @@ def check_timeline(root):
     for tid, t in tickets.items():
         path = os.path.join(t.dir, "analysis.md")
         if os.path.exists(path):
-            current, buf = None, []
+            current, buf, seen = None, [], False
             with open(path, encoding="utf-8") as fh:
                 lines = fh.read().splitlines() + ["## 9999-12-31"]
             for line in lines:
                 m = ENTRY_RE.match(line.strip())
                 if not m:
-                    if current:
-                        buf.append(line)
+                    buf.append(line)
                     continue
+                if not seen:
+                    undated("\n".join(buf), f"tickets/{tid}/analysis.md, text before the first dated entry", tid)
+                seen = True
+                if _date(m.group(1)) is None:
+                    ev.append(f"tickets/{tid}/analysis.md: entry heading '## {m.group(1)}' is not a real date. Fix the date.")
                 if current:
                     entries += 1
                     if opened[tid] and current < opened[tid]:
                         ev.append(f"tickets/{tid}/analysis.md entry {current} is before {tid} opened on {opened[tid]}.")
                     cites("\n".join(buf), current, f"tickets/{tid}/analysis.md entry", self_id=tid)
                 current, buf = _date(m.group(1)), []
-        dates = [d for d in (_date(r[0]) for r in t.history()) if d] + [d for d in (_date(t.closed),) if d]
+        rows = t.history()
+        for d, _, note in rows:
+            if _date(d):
+                cites(note, _date(d), f"tickets/{tid}/ticket.md state history row", self_id=tid)
+        dates = [d for d in (_date(r[0]) for r in rows) if d] + [d for d in (_date(t.closed),) if d]
+        text = t.body.split("## State history")[0]
         if dates:
-            cites(t.body.split("## State history")[0], max(dates), f"tickets/{tid}/ticket.md, last dated", self_id=tid)
+            cites(text, max(dates), f"tickets/{tid}/ticket.md, last dated", self_id=tid)
+        else:
+            undated(text, f"tickets/{tid}/ticket.md (no dated state history row or closed: date)", tid)
     if not retro_dates and not checked and not entries:
         return COULD_NOT_CHECK, ["no dated retros, action items, or analysis entries to compare."]
+    if not ev and unjudged:
+        return COULD_NOT_CHECK, unjudged
     return (FAIL if ev else PASS), ev or [
         f"{_n(checked, 'dated citation')} across {_n(len(retro_dates), 'retro')}, {_n(len(items or []), 'action item')} "
         f"and {_n(entries, 'analysis entry', 'analysis entries')}; none cites anything dated after it."]
