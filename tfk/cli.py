@@ -350,3 +350,7 @@ def main(argv=None, out=None):
     except UsageError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_USAGE
+    except UnicodeDecodeError as exc:
+        print(f"error: a file in the repo is not UTF-8 text ({exc.reason}). Find it with "
+              "`file -i` and save it as UTF-8.", file=sys.stderr)
+        return EXIT_USAGE

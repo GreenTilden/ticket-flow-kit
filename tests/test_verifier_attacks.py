@@ -48,6 +48,36 @@ class BackslashUrls(unittest.TestCase):
         self.assertEqual(lab.safe_href("https://tracker.example.com/A-1"), "https://tracker.example.com/A-1")
 
 
+class RendererAlwaysAdvances(unittest.TestCase):
+    """A '|' line with no separator under it used to hang `q kb` forever."""
+
+    @staticmethod
+    def render_or_fail(text):
+        """Render with a 2-second alarm, so a regression fails the test instead of hanging the suite."""
+        import signal
+
+        def boom(*_):
+            raise TimeoutError(f"render did not finish: {text!r}")
+
+        old = signal.signal(signal.SIGALRM, boom)
+        signal.alarm(2)
+        try:
+            return markdown.render(text)
+        finally:
+            signal.alarm(0)
+            signal.signal(signal.SIGALRM, old)
+
+    def test_every_line_start_terminates(self):
+        starts = ["|", "| a |", "|x", ">", "#", "####### x", "-", "*", "1.", "```", "<!--", "  |", "-->"]
+        for a in starts:
+            for b in starts:
+                self.render_or_fail(f"{a}\n{b}\ntext\n")
+
+    def test_lone_pipe_row_is_a_paragraph(self):
+        html, _ = self.render_or_fail("| a | b |\n| bad | row |\n")
+        self.assertIn("<p>| a | b |</p>", html)
+
+
 class GuardrailCase(unittest.TestCase):
     def setUp(self):
         self.q = TempQueue()
@@ -159,6 +189,24 @@ class SecretShapes(unittest.TestCase):
             state, ev = audit.check_secrets(q.root)
             self.assertEqual(state, PASS)
             self.assertIn("not proof", ev[0])
+        finally:
+            q.cleanup()
+
+
+class NotUtf8(unittest.TestCase):
+    def test_non_utf8_files_exit_2_without_a_traceback(self):
+        q = TempQueue()
+        try:
+            q.write("tickets/INDEX.md", INDEX_MD)
+            q.write("retros/PATTERNS.md", PATTERNS_MD)
+            q.ticket("TKT-1")
+            with open(q.path("tickets", "TKT-1", "analysis.md"), "wb") as fh:
+                fh.write(b"\xff\xfe")
+            self.assertEqual(run(q.root, "kb")[0], 2)
+            with open(q.path("tickets", "TKT-1", "ticket.md"), "wb") as fh:
+                fh.write(b"\xff\xfe")
+            for cmd in ("list", "index", "lab"):
+                self.assertEqual(run(q.root, cmd)[0], 2, cmd)
         finally:
             q.cleanup()
 

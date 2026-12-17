@@ -99,8 +99,11 @@ def _check_date(value, key, source):
 
 def load(path):
     src = "/".join(path.replace(os.sep, "/").split("/")[-3:])
-    with open(path, encoding="utf-8") as fh:
-        text = fh.read()
+    try:
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+    except UnicodeDecodeError:
+        raise UsageError(f"{src} is not UTF-8 text. Save it as UTF-8.") from None
     try:
         meta, body = frontmatter.parse(text, source=src)
     except frontmatter.FrontmatterError as exc:

@@ -171,7 +171,11 @@ def render(text):
                 i += 1
             out.append(f"<blockquote>{inline(' '.join(buf))}</blockquote>")
             continue
-        buf = []
+        # The first line always joins the paragraph. Without this, a line that only
+        # looks like a block start (a '|' row with no separator under it) is taken by
+        # no branch, and the loop never advances.
+        buf = [stripped]
+        i += 1
         while i < len(lines) and lines[i].strip() and not re.match(
                 r"^(#{1,6}\s|```|\||>|([-*]|\d+\.)\s)", lines[i].strip()):
             buf.append(lines[i].strip())
