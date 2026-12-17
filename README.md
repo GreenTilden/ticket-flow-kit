@@ -29,7 +29,7 @@ python3 -m unittest discover -s tests
 ```
 
 ```
-Ran 70 tests
+Ran 96 tests
 OK
 ```
 
@@ -40,7 +40,7 @@ $ bin/q list
 ID       STATUS       OPENED      FLOW                 TITLE
 TKT-101  done         2026-08-04  return-label         Return labels print the billing address
 TKT-102  done         2026-08-18  vendor-onboarding    Complete vendor forms get the missing-fields email
-TKT-103  done         2026-09-01  inventory-reconcile  Nightly reconcile flags every SKU
+TKT-103  done         2026-08-20  inventory-reconcile  Nightly reconcile flags every SKU
 TKT-104  done         2026-09-14  order-sync           Order sync writes some orders twice
 TKT-105  waiting      2026-10-02  catalog-publish      Catalog publish stops on one bad product
 TKT-106  in-progress  2026-10-20  invoice-approval     Approval emails go to an approver who left
@@ -103,6 +103,7 @@ Shape 2: fetch[retry] -> transform[halt] -> write[retry] -> notify[skip]
     vendor-onboarding  fetch_registry -> normalize -> write_vendor -> notify_buyer
 
 Shape 3: trigger[halt] -> fetch[retry] -> transform[halt] -> write[retry] -> notify[skip]
+  contains shapes 1 and 2, listed on their own because more artifacts show them.
   found in 2 artifacts:
     order-sync    new_order -> fetch_order -> map_to_warehouse -> write_order -> notify_sales
     return-label  return_requested -> fetch_order -> build_label -> write_label -> email_customer
@@ -146,11 +147,11 @@ Client: fernhollow
 | Ticket | Title | Status | Opened | Due | Closed | Cycle time | Due date |
 |--------|-------|--------|--------|-----|--------|------------|----------|
 | [TKT-101](../tickets/TKT-101/ticket.md) | Return labels print the billing address | done | 2026-08-04 | 2026-08-11 | 2026-08-07 | 3 days | on time |
-| [TKT-103](../tickets/TKT-103/ticket.md) | Nightly reconcile flags every SKU | done | 2026-09-01 | 2026-09-05 | 2026-09-04 | 3 days | on time |
+| [TKT-103](../tickets/TKT-103/ticket.md) | Nightly reconcile flags every SKU | done | 2026-08-20 | 2026-08-27 | 2026-08-28 | 8 days | late by 1 day |
 | [TKT-104](../tickets/TKT-104/ticket.md) | Order sync writes some orders twice | done | 2026-09-14 | 2026-09-21 | 2026-09-18 | 4 days | on time |
 | [TKT-105](../tickets/TKT-105/ticket.md) | Catalog publish stops on one bad product | waiting | 2026-10-02 | 2026-10-16 | - | open | due 2026-10-16 |
 
-3 closed, 1 open. Median cycle time 3 days. 3 of 3 closed tickets met their due date.
+3 closed, 1 open. Median cycle time 4 days. 2 of 3 closed tickets met their due date.
 (exit 0)
 ```
 
@@ -165,9 +166,13 @@ $ bin/q audit
 3. pass            every drawing has an 'In words:' block
    3 drawings, each followed by 'In words:'.
 4. pass            none of nine common credential shapes in tracked files
-   81 text files scanned (git ls-files) for 9 shapes; none found. A pass is not proof that no secret is present.
+   82 text files scanned (git ls-files) for 9 shapes; none found. A pass is not proof that no secret is present.
 5. pass            every index lesson and tag comes from a retro
    5 lessons, each backed by a retro file.
+6. pass            every action item is well formed and cites retros that exist
+   6 items, 2 checked; ids unique, every citation is a retro that exists.
+7. pass            nothing cites a ticket or action item dated after it
+   19 dated citations across 5 retros, 6 action items and 15 analysis entries; none cites anything dated after it.
 
 overall: pass. This is a report; it blocks nothing.
 (exit 0)
