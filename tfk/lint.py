@@ -26,7 +26,7 @@ def check_data(data):
     """Return (state, findings, ref_count) for one parsed artifact."""
     steps = data.get("steps") if isinstance(data, dict) else None
     if not isinstance(steps, list):
-        return COULD_NOT_CHECK, ["no 'steps' list, so there is nothing to read."], 0
+        return COULD_NOT_CHECK, ["no 'steps' list, so this is not a flow artifact. Fix the file."], None
     findings, refs = [], 0
     for step in steps:
         if not isinstance(step, dict):
@@ -63,6 +63,10 @@ def check_file(path):
         return COULD_NOT_CHECK, [f"{path} does not exist. Check the path."], None
     except json.JSONDecodeError as exc:
         return COULD_NOT_CHECK, [f"{path} is not valid JSON (line {exc.lineno}). Fix the syntax."], None
+    except UnicodeDecodeError:
+        return COULD_NOT_CHECK, [f"{path} is not UTF-8 text. Save it as UTF-8."], None
+    except OSError as exc:
+        return COULD_NOT_CHECK, [f"{path} could not be read ({exc.strerror}). Check the path."], None
     return check_data(data)
 
 

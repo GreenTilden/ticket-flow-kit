@@ -196,6 +196,30 @@ class LintOverall(unittest.TestCase):
         good = self.q.flow(self.ref)
         self.assertEqual(run(self.q.root, "lint", good, self.q.path("nope.json"))[0], 3)
 
+    def test_broken_artifact_in_integrations_is_not_left_out(self):
+        """F-135L-265: a bare `q lint` must read every *.json, not only the ones that load as flows."""
+        self.q.flow(self.ref)
+        self.q.write("integrations/broken.json", '{"steps": [')
+        code, text = run(self.q.root, "lint")
+        self.assertEqual(code, 3, text)
+        self.assertIn("could-not-check: integrations/broken.json (not read)", text)
+
+    def test_non_utf8_artifact_is_could_not_check_and_a_fail_still_shows(self):
+        bad = chain("bad", ("trigger", "halt"), ("fetch", "retry", 3))
+        bad["steps"][1]["params"] = {"q": "{{s0.id}} "}
+        path = self.q.flow(bad)
+        with open(self.q.path("integrations", "bin.json"), "wb") as fh:
+            fh.write(b"\xff\xfe")
+        code, text = run(self.q.root, "lint", path, self.q.path("integrations", "bin.json"))
+        self.assertEqual(code, 1, text)
+        self.assertIn("is not UTF-8 text", text)
+        self.assertIn("overall: fail", text)
+
+    def test_file_with_no_steps_is_not_read(self):
+        self.q.flow(self.ref)
+        self.q.write("integrations/notes.json", '{"name": "x"}')
+        self.assertEqual(run(self.q.root, "lint")[0], 3)
+
 
 class ContainedShapes(unittest.TestCase):
     """F-135L-258: a run inside a longer one with the same artifacts is dropped; one with more

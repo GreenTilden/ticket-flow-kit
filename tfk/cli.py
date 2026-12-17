@@ -219,10 +219,9 @@ def cmd_client(args, out):
 
 
 def cmd_lint(args, out):
-    paths = args.artifact or [
-        os.path.relpath(f.path if os.path.isabs(f.path) else os.path.join(args.root, f.path), args.root)
-        for f in flowmod.load_dir(args.root)[0]
-    ]
+    d = os.path.join(args.root, "integrations")
+    paths = args.artifact or (sorted(os.path.join("integrations", n) for n in os.listdir(d) if n.endswith(".json"))
+                              if os.path.isdir(d) else [])
     if not paths:
         print("could not check: no artifacts given and none in integrations/.", file=out)
         return EXIT_UNCHECKED
