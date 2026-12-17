@@ -29,7 +29,7 @@ python3 -m unittest discover -s tests
 ```
 
 ```
-Ran 96 tests
+Ran 104 tests
 OK
 ```
 
