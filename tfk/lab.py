@@ -99,7 +99,7 @@ def build(root):
                 "steps": [{"id": s.id, "action": s.action, "label": s.label, "on_error": s.policy_text,
                            "next": [to for to, _ in s.next]} for s in flow.steps],
             },
-        }, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
+        }, indent=1, sort_keys=True) + "\n"
 
     table = (
         "<table><thead><tr><th>Ticket</th><th>Title</th><th>Status</th><th>Flow</th><th>Steps</th>"

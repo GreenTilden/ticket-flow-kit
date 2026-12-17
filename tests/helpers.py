@@ -22,7 +22,7 @@ def step(id, action, policy="halt", retries=None, next=(), label=None, params=No
 
 
 def chain(name, *specs):
-    """chain("a", ("trigger","halt"), ("fetch","retry",3), ...) -> a linear flow dict."""
+    """chain("a", ("trigger","halt"), ("fetch","retry",3), ...) -> a straight-line flow dict."""
     steps = []
     for i, spec in enumerate(specs):
         action, policy = spec[0], spec[1]

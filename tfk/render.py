@@ -136,3 +136,48 @@ def svg(flow, id_prefix=""):
         lx += 70
     out.append("</svg>")
     return "\n".join(out) + "\n"
+
+
+LOOP = (
+    ("Ticket", "tickets/<ID>/"),
+    ("Retro", "retros/<ID>.md"),
+    ("Patterns + backlog", "PATTERNS · ACTION-ITEMS"),
+    ("Index", "tickets/INDEX.md"),
+    ("Knowledge base", "q kb"),
+    ("Audit", "q audit"),
+)
+
+
+def loop_svg(stages=LOOP):
+    """Draw the working loop: stages left to right, and a return path to the start."""
+    w, h, gap, m = 148, 62, 30, 24
+    width = len(stages) * w + (len(stages) - 1) * gap + 2 * m
+    top, height = 20, 170
+    out = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
+        'font-family="Helvetica, Arial, sans-serif" role="img" aria-label="The working loop">',
+        '<defs><marker id="loop-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
+        'orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#55606b"/></marker></defs>',
+        '<rect width="100%" height="100%" fill="#fbfaf7"/>',
+    ]
+    colors = ("#3b6ea5", "#a53b5c", "#6b5ca5", "#2f7d6d", "#a5713b", "#5c6b7a")
+    for n, (name, sub) in enumerate(stages):
+        x = m + n * (w + gap)
+        c = colors[n % len(colors)]
+        out.append(f'<rect x="{x}" y="{top}" width="{w}" height="{h}" rx="6" fill="#fff" stroke="{c}" stroke-width="2"/>')
+        out.append(f'<text x="{x + w / 2:.0f}" y="{top + 27}" font-size="14" font-weight="bold" fill="{c}" '
+                   f'text-anchor="middle">{escape(name)}</text>')
+        out.append(f'<text x="{x + w / 2:.0f}" y="{top + 46}" font-size="10.5" fill="#666" '
+                   f'text-anchor="middle">{escape(sub)}</text>')
+        if n + 1 < len(stages):
+            out.append(f'<path d="M{x + w},{top + h / 2:.0f} L{x + w + gap - 2},{top + h / 2:.0f}" stroke="#55606b" '
+                       'stroke-width="1.5" marker-end="url(#loop-arrow)"/>')
+    last_x = m + (len(stages) - 1) * (w + gap) + w / 2
+    first_x = m + w / 2
+    low = top + h + 50
+    out.append(f'<path d="M{last_x:.0f},{top + h} L{last_x:.0f},{low} L{first_x:.0f},{low} L{first_x:.0f},{top + h + 2}" '
+               'fill="none" stroke="#55606b" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#loop-arrow)"/>')
+    out.append(f'<text x="{width / 2:.0f}" y="{low - 8}" font-size="12" fill="#444" text-anchor="middle">'
+               'the next ticket starts with the patterns and the open backlog in view</text>')
+    out.append("</svg>")
+    return "\n".join(out) + "\n"

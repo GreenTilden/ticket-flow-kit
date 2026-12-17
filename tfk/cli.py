@@ -8,7 +8,12 @@ import sys
 from . import flows as flowmod
 from . import ingest as ingestmod
 from . import lab as labmod
+from . import audit as auditmod
+from . import index as indexmod
+from . import kb as kbmod
+from . import lint as lintmod
 from . import render, shapes, tickets
+from . import retros as retromod
 from .result import EXIT_FAIL, EXIT_FOR, EXIT_OK, EXIT_UNCHECKED, EXIT_USAGE, UsageError
 
 EPILOG = """exit codes:
@@ -179,6 +184,87 @@ def cmd_ingest(args, out):
     return EXIT_OK
 
 
+def cmd_retro(args, out):
+    path = retromod.scaffold(args.root, args.id)
+    rel = os.path.relpath(path, args.root)
+    print(f"Created {rel} from retros/TEMPLATE.md.", file=out)
+    print("Fill in 'lesson:' and 'patterns:' at the top, then run `q index`.", file=out)
+    return EXIT_OK
+
+
+def cmd_index(args, out):
+    changed = indexmod.write(args.root, dry_run=args.check)
+    if args.check:
+        if changed:
+            for rel in changed:
+                print(f"out of date: {rel}", file=out)
+            print("fail: run `q index`, then commit.", file=out)
+            return EXIT_FAIL
+        print("pass: INDEX, PATTERNS and client tables match the tickets and retros.", file=out)
+        return EXIT_OK
+    for rel in changed:
+        print(f"updated {rel}", file=out)
+    if not changed:
+        print("All generated tables are up to date. Nothing written.", file=out)
+    return EXIT_OK
+
+
+def cmd_client(args, out):
+    if args.slug not in indexmod.client_slugs(args.root):
+        known = ", ".join(indexmod.client_slugs(args.root)) or "none"
+        raise UsageError(f"no clients/{args.slug}.md. Known clients: {known}.")
+    print(f"Client: {args.slug}\n", file=out)
+    print(indexmod.client_table(args.root, args.slug), end="", file=out)
+    return EXIT_OK
+
+
+def cmd_lint(args, out):
+    paths = args.artifact or [
+        os.path.relpath(f.path if os.path.isabs(f.path) else os.path.join(args.root, f.path), args.root)
+        for f in flowmod.load_dir(args.root)[0]
+    ]
+    if not paths:
+        print("could not check: no artifacts given and none in integrations/.", file=out)
+        return EXIT_UNCHECKED
+    worst = []
+    for rel in paths:
+        path = rel if os.path.isabs(rel) or os.path.exists(rel) else os.path.join(args.root, rel)
+        state, findings, refs = lintmod.check_file(path)
+        worst.append(state)
+        print(f"{state}: {rel} ({refs} reference{'s' if refs != 1 else ''} checked)", file=out)
+        for f in findings:
+            print(f"  {f}", file=out)
+    state = "fail" if "fail" in worst else "could-not-check" if "could-not-check" in worst else "pass"
+    return EXIT_FOR[state]
+
+
+def cmd_audit(args, out):
+    results = auditmod.run_all(args.root)
+    for n, (name, state, evidence) in enumerate(results, 1):
+        print(f"{n}. {state:<15} {name}", file=out)
+        for line in evidence:
+            print(f"   {line}", file=out)
+    state = auditmod.overall(results)
+    print(f"\noverall: {state}. This is a report; it blocks nothing.", file=out)
+    return EXIT_FOR[state]
+
+
+def cmd_kb(args, out):
+    written, unchanged = kbmod.build(args.root)
+    print(f"site/: {written} pages written, {unchanged} unchanged.", file=out)
+    print("Open site/index.html in a browser.", file=out)
+    return EXIT_OK
+
+
+def cmd_loop(args, out):
+    path = args.out if os.path.isabs(args.out) else os.path.join(args.root, args.out)
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(render.loop_svg())
+    print(f"Wrote {args.out}", file=out)
+    return EXIT_OK
+
+
 def build_parser():
     p = argparse.ArgumentParser(
         prog="q", description="Work a ticket queue kept as plain files.",
@@ -226,6 +312,32 @@ def build_parser():
     g.add_argument("--write", action="store_true", help="Refresh docs/ingested.json.")
     g.add_argument("--check", action="store_true", help="Fail if docs/ingested.json is out of date.")
     s.set_defaults(fn=cmd_ingest)
+
+    s = sub.add_parser("retro", help="Start a retro for a done ticket from retros/TEMPLATE.md.")
+    s.add_argument("id", help="Ticket id, like TKT-104.")
+    s.set_defaults(fn=cmd_retro)
+
+    s = sub.add_parser("index", help="Refresh tickets/INDEX.md, the PATTERNS.md table and client tables.")
+    s.add_argument("--check", action="store_true", help="Fail if any generated table is out of date.")
+    s.set_defaults(fn=cmd_index)
+
+    s = sub.add_parser("client", help="Print one client's tickets with cycle time and due dates.")
+    s.add_argument("slug", help="Client slug, like fernhollow.")
+    s.set_defaults(fn=cmd_client)
+
+    s = sub.add_parser("lint", help="Find {{step.field}} references with stray spaces around them.")
+    s.add_argument("artifact", nargs="*", help="Artifact files. Default: everything in integrations/.")
+    s.set_defaults(fn=cmd_lint)
+
+    s = sub.add_parser("audit", help="Run the consistency and data-boundary checks.")
+    s.set_defaults(fn=cmd_audit)
+
+    s = sub.add_parser("kb", help="Build the static knowledge-base site into site/.")
+    s.set_defaults(fn=cmd_kb)
+
+    s = sub.add_parser("loop", help="Draw the working loop as SVG.")
+    s.add_argument("--out", default="docs/img/loop.svg", help="Write the SVG here.")
+    s.set_defaults(fn=cmd_loop)
     return p
 
 

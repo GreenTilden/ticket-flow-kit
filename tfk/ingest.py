@@ -152,7 +152,7 @@ def document(root):
 
 
 def serialize(doc):
-    return json.dumps(doc, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
+    return json.dumps(doc, indent=1, sort_keys=True) + "\n"
 
 
 def describe_conflict(c):
