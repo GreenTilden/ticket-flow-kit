@@ -199,8 +199,8 @@ def new(root, ticket_id, title, today=None, client=""):
     if client:
         meta["client"] = client
     os.makedirs(os.path.join(tdir, "sources"))
-    with open(os.path.join(tdir, "sources", ".keep"), "w", encoding="utf-8"):
-        pass
+    with open(os.path.join(tdir, "sources", ".keep"), "w", encoding="utf-8") as fh:
+        fh.write("Artifacts and scripts for this ticket go here.\n")
     path = os.path.join(tdir, "ticket.md")
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(frontmatter.dump(meta, KEY_ORDER) + TEMPLATE_BODY.format(opened=opened))
