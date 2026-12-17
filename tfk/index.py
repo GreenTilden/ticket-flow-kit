@@ -109,9 +109,15 @@ def ticket_timing(t):
     """Return (cycle_days or None, due_text) from the ticket's state history and due date."""
     history = t.history()
     start = history[0][0] if history else t.opened
-    done = next((d for d, state, _ in history if state == "done"), None)
+    done = None
+    if t.status == "done":
+        # The LAST done row counts: a reopened ticket is done when it closed for good.
+        # A done ticket with no done row falls back to its closed: date.
+        done = next((d for d, state, _ in reversed(history) if state == "done"), None) or t.closed or None
     cycle = _days(start, done) if done else None
-    if not t.due:
+    if t.status == "done" and done is None:
+        due = "no close date"
+    elif not t.due:
         due = "no due date"
     elif done is None:
         due = f"due {t.due}"

@@ -60,7 +60,21 @@ def check_file(path):
         with open(path, encoding="utf-8") as fh:
             data = json.load(fh)
     except FileNotFoundError:
-        return COULD_NOT_CHECK, [f"{path} does not exist. Check the path."], 0
+        return COULD_NOT_CHECK, [f"{path} does not exist. Check the path."], None
     except json.JSONDecodeError as exc:
-        return COULD_NOT_CHECK, [f"{path} is not valid JSON (line {exc.lineno}). Fix the syntax."], 0
+        return COULD_NOT_CHECK, [f"{path} is not valid JSON (line {exc.lineno}). Fix the syntax."], None
     return check_data(data)
+
+
+def overall(results):
+    """Fold per-file (state, refs) into one verdict.
+
+    fail when any file failed. could-not-check when any file was unreadable (refs is None),
+    or when no file had a reference at all. Otherwise pass: a file with no references
+    does not drag the verdict down while another file was checked and passed."""
+    states = [s for s, _ in results]
+    if FAIL in states:
+        return FAIL
+    if any(refs is None for _, refs in results):
+        return COULD_NOT_CHECK
+    return PASS if any(refs for _, refs in results) else COULD_NOT_CHECK

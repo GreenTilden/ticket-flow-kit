@@ -199,11 +199,11 @@ th{font-size:12px;text-transform:uppercase;color:#666;letter-spacing:.5px}
 <p><a href="#">back to the list</a></p></section>
 <section class="ticket" id="TKT-103">
 <h2>TKT-103: Nightly reconcile flags every SKU</h2>
-<div class="meta">opened 2026-09-01 · closed 2026-09-04 · done · flow integrations/inventory-reconcile.json · <a href="data/TKT-103.json">raw data</a></div>
+<div class="meta">opened 2026-08-20 · closed 2026-08-28 · done · flow integrations/inventory-reconcile.json · <a href="data/TKT-103.json">raw data</a></div>
 <div class="sec"><h3>Problem</h3><div>The morning summary lists 1,900 SKUs as off by more than 2%. Ops stopped reading it.</div></div>
-<div class="sec"><h3>What I found</h3><div>The warehouse started reporting counts in cases for bulk SKUs on 2026-08-30. Book inventory is in single units. `diff_counts` compares the two numbers as if they share a unit.</div></div>
+<div class="sec"><h3>What I found</h3><div>The warehouse started reporting counts in cases for bulk SKUs on 2026-08-19. The count field kept its name, so nothing in the feed looked different. Book inventory is in single units. `diff_counts` compares the two numbers as if they share a unit.</div></div>
 <div class="sec"><h3>What I changed</h3><div>`diff_counts` now converts cases to units with the pack size from the product record before it compares. SKUs with no pack size halt the run and get named in the error.</div></div>
-<div class="sec"><h3>How I verified</h3><div>Ran the reconcile against the 2026-09-02 snapshot: 14 SKUs flagged, down from 1,904. Ops counted 5 of the 14 by hand and all 5 were real differences.</div></div>
+<div class="sec"><h3>How I verified</h3><div>Ran the reconcile against the 2026-08-27 snapshot: 14 SKUs flagged, down from 1,904. Ops counted 5 of the 14 by hand and all 5 were real differences.</div></div>
 <div class="flow"><svg xmlns="http://www.w3.org/2000/svg" width="520" height="948" viewBox="0 0 520 948" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Nightly inventory reconcile flow">
 <defs><marker id="TKT-103-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#55606b"/></marker></defs>
 <rect width="100%" height="100%" fill="#fbfaf7"/>
@@ -613,7 +613,7 @@ th{font-size:12px;text-transform:uppercase;color:#666;letter-spacing:.5px}
 <h2>TKT-108: PO lookups retry more than the flow allows</h2>
 <div class="meta">opened 2026-11-24 · open · flow integrations/invoice-approval.json · <a href="data/TKT-108.json">raw data</a></div>
 <div class="sec"><h3>Problem</h3><div>The PO system&#x27;s team says our flow hammers them during their nightly maintenance window.</div></div>
-<div class="sec"><h3>What I found</h3><div>Their access log shows 5 retries of one lookup inside a minute. The flow declares 3. Same stacking as TKT-104 is the first guess: the connector may retry on its own under the flow&#x27;s retry. Not confirmed.</div></div>
+<div class="sec"><h3>What I found</h3><div>Their access log shows 5 retries of one lookup inside a minute. The flow declares 3. Open item AI-03 names the first suspect: the connector may retry on its own under the flow&#x27;s retry. Not confirmed.</div></div>
 <div class="sec"><h3>What I changed</h3><div><span class="empty">(empty)</span></div></div>
 <div class="sec"><h3>How I verified</h3><div><span class="empty">(empty)</span></div></div>
 <div class="flow"><svg xmlns="http://www.w3.org/2000/svg" width="524" height="824" viewBox="0 0 524 824" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Invoice approval routing flow">

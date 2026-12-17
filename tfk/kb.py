@@ -12,6 +12,11 @@ session-resume dashboard, not a list of pages:
 
 Every page carries a Content-Security-Policy that forbids scripts and any
 request to another host. Writes only files whose content changed.
+
+Files other than Markdown are copied only from an allowlist. Raster images
+(.png, .jpg, .jpeg, .gif) are inert and copy from anywhere. An SVG can carry
+script, so only the repo's own drawings in docs/img/ are copied; an SVG
+anywhere else, such as a client file in a ticket's sources/, is skipped.
 """
 
 import datetime as dt
@@ -29,6 +34,8 @@ from .tickets import load_all
 
 CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"
 SKIP = {".git", "site", "out", "__pycache__", "lab"}
+RASTER = (".png", ".jpg", ".jpeg", ".gif")
+SVG_DIRS = ("docs" + os.sep + "img",)
 CSS = """
 body{font:15px/1.5 Helvetica,Arial,sans-serif;margin:0;background:#fbfaf7;color:#222}
 nav{padding:10px 28px;background:#fff;border-bottom:1px solid #ddd;font-size:13px}
@@ -65,8 +72,16 @@ def _sources(root):
         dirnames[:] = sorted(d for d in dirnames if d not in SKIP)
         for name in sorted(filenames):
             rel = os.path.relpath(os.path.join(dirpath, name), root)
-            if name.endswith((".md", ".svg")):
+            if name.lower().endswith((".md", ".svg") + RASTER):
                 yield rel
+
+
+def copy_allowed(rel):
+    """True for a file `q kb` may copy into site/ unchanged. See the module docstring."""
+    low = rel.lower()
+    if low.endswith(RASTER):
+        return True
+    return low.endswith(".svg") and os.path.dirname(rel) in SVG_DIRS
 
 
 def _git(root, *args):
@@ -172,14 +187,17 @@ def dashboard(root, now=None):
     return _page("Dashboard", "\n".join(out), 0)
 
 
-def build(root, dest=None):
-    """Write the site. Return (written, unchanged) counts."""
+def build(root, dest=None, skipped=None):
+    """Write the site. Return (written, unchanged) counts. Append skipped files to `skipped` if given."""
     dest = dest or os.path.join(root, "site")
     want = {}
     copies = []
     for rel in _sources(root):
-        if rel.endswith(".svg"):
-            copies.append(rel)
+        if not rel.endswith(".md"):
+            if copy_allowed(rel):
+                copies.append(rel)
+            elif skipped is not None:
+                skipped.append(rel)
             continue
         with open(os.path.join(root, rel), encoding="utf-8") as fh:
             body, title = markdown.render(fh.read())

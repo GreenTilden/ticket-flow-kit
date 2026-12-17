@@ -1,5 +1,5 @@
 {
- "closed": "2026-09-04",
+ "closed": "2026-08-28",
  "flow": {
   "name": "inventory-reconcile",
   "steps": [
@@ -70,12 +70,12 @@
  },
  "id": "TKT-103",
  "integration": "integrations/inventory-reconcile.json",
- "opened": "2026-09-01",
+ "opened": "2026-08-20",
  "sections": {
-  "How I verified": "Ran the reconcile against the 2026-09-02 snapshot: 14 SKUs flagged, down from 1,904. Ops counted 5 of the 14 by hand and all 5 were real differences.",
+  "How I verified": "Ran the reconcile against the 2026-08-27 snapshot: 14 SKUs flagged, down from 1,904. Ops counted 5 of the 14 by hand and all 5 were real differences.",
   "Problem": "The morning summary lists 1,900 SKUs as off by more than 2%. Ops stopped reading it.",
   "What I changed": "`diff_counts` now converts cases to units with the pack size from the product record before it compares. SKUs with no pack size halt the run and get named in the error.",
-  "What I found": "The warehouse started reporting counts in cases for bulk SKUs on 2026-08-30. Book inventory is in single units. `diff_counts` compares the two numbers as if they share a unit."
+  "What I found": "The warehouse started reporting counts in cases for bulk SKUs on 2026-08-19. The count field kept its name, so nothing in the feed looked different. Book inventory is in single units. `diff_counts` compares the two numbers as if they share a unit."
  },
  "status": "done",
  "title": "Nightly reconcile flags every SKU"

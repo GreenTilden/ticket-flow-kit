@@ -18,7 +18,7 @@ The tool reads those folders. It draws the flow a ticket is about, so you can se
 
 In words: you work a ticket in its folder. When it closes, you write a retro. The retro names any pattern the ticket showed and files follow-up work in a backlog. `q index` rebuilds the ticket index from the retros. `q kb` turns every document into a small local site whose front page shows where you left off. `q audit` checks that the pieces still agree. The next ticket starts with the patterns and the open backlog in view.
 
-The claim this repo supports: knowledge from one ticket reaches the next ticket through a retro, not through memory. [TKT-103](tickets/TKT-103/analysis.md) is the worked example. A retro on an earlier ticket filed an action item against it. The item said to re-test something TKT-103's own notes had ruled out, and the re-test found the cause.
+The claim this repo supports: knowledge from one ticket reaches the next ticket through a retro, not through memory. [TKT-103](tickets/TKT-103/analysis.md) is the worked example. While it was open, the retro on another ticket filed an action item against it. The item said to re-test something TKT-103's own notes had ruled out, and the re-test found the cause.
 
 ## Quick start (2 minutes)
 
@@ -196,7 +196,7 @@ In words: the front page leads with the ticket you touched last, from git histor
 
 **4. Declared, observed, derived.** `q ingest` reads every source into flat facts: subject, predicate, object, mode, source file. An artifact declares that a step retries 3 times. A ticket observed 5 retries in an access log. The tool records both and reports the conflict, rather than trusting either. Predicates come from a closed table with a declared cardinality, and `--check` fails when the committed `docs/ingested.json` is out of date.
 
-**5. A retro carries the lesson forward.** `q retro <ID>` starts one from [retros/TEMPLATE.md](retros/TEMPLATE.md). Its one-line lesson and pattern names feed [tickets/INDEX.md](tickets/INDEX.md), and tooling enforces two rules there. A lesson appears only when a retro file exists; otherwise the cell says "no retro yet". A pattern tag appears only when that ticket's retro names it. [retros/PATTERNS.md](retros/PATTERNS.md) mirrors the index, which wins any disagreement. Follow-up work goes to [retros/ACTION-ITEMS.md](retros/ACTION-ITEMS.md), which is append-only. A retro never edits a sibling ticket's analysis; it files an action item instead. [retros/README.md](retros/README.md) tells the story behind that rule.
+**5. A retro carries the lesson forward.** `q retro <ID>` starts one from [retros/TEMPLATE.md](retros/TEMPLATE.md). Its one-line lesson and pattern names feed [tickets/INDEX.md](tickets/INDEX.md), and tooling enforces two rules there. A lesson appears only when a retro file exists; otherwise the cell says "no retro yet". A pattern tag appears only when that ticket's retro names it. [retros/PATTERNS.md](retros/PATTERNS.md) mirrors the index, which wins any disagreement. Follow-up work goes to [retros/ACTION-ITEMS.md](retros/ACTION-ITEMS.md), which is append-only by rule. `q audit` checks what a tool can: unique item ids, a "closed by" retro on every checked item, and no citation of a ticket or item dated after it. A retro never edits a sibling ticket's analysis; it files an action item instead. [retros/README.md](retros/README.md) tells the story behind that rule.
 
 Every check answers pass, fail, or could-not-check. A check with nothing to look at says could-not-check. It never passes on an empty input. Terms are defined once in [GLOSSARY.md](GLOSSARY.md).
 
@@ -216,13 +216,13 @@ Every check answers pass, fail, or could-not-check. A check with nothing to look
 | `q shapes` | Report step runs found in 2+ artifacts. |
 | `q ingest [--write\|--check]` | Read everything into facts; report conflicts or drift. |
 | `q lint [artifact ...]` | Find `{{step.field}}` references with stray whitespace around them. |
-| `q audit` | Run five consistency and data-boundary checks. A report, not a gate. |
-| `q kb` | Build the local site into `site/`. |
+| `q audit` | Run seven consistency and data-boundary checks. A report, not a gate. |
+| `q kb` | Build the local site into `site/`. Copies raster images and the drawings in `docs/img/`; skips any other SVG. |
 | `q loop [--out PATH]` | Draw the loop diagram. |
 
 Exit codes: `0` done, and any check passed. `1` a check failed, or `q` refused. `2` bad arguments or a bad input file; the message names which. `3` could not check.
 
-Generated pages (`lab/`, `site/`) escape every string that comes from a ticket or artifact. They carry a Content-Security-Policy that forbids scripts and requests to other hosts. A link becomes clickable only for http, https, or a relative path.
+Generated pages (`lab/`, `site/`) escape every string that comes from a ticket or artifact. They carry a Content-Security-Policy that forbids scripts and requests to other hosts. A link becomes clickable only for http, https, or a relative path. `q kb` copies other files only from an allowlist: raster images (.png, .jpg, .gif) from anywhere, and SVG only from `docs/img/`. An SVG can carry script, so a file such as a client's SVG in a ticket's `sources/` is skipped and named in the output.
 
 ## The flow format
 

@@ -230,11 +230,14 @@ def cmd_lint(args, out):
     for rel in paths:
         path = rel if os.path.isabs(rel) or os.path.exists(rel) else os.path.join(args.root, rel)
         state, findings, refs = lintmod.check_file(path)
-        worst.append(state)
-        print(f"{state}: {rel} ({refs} reference{'s' if refs != 1 else ''} checked)", file=out)
+        worst.append((state, refs))
+        count = "not read" if refs is None else f"{refs} reference{'s' if refs != 1 else ''} checked"
+        print(f"{state}: {rel} ({count})", file=out)
         for f in findings:
             print(f"  {f}", file=out)
-    state = "fail" if "fail" in worst else "could-not-check" if "could-not-check" in worst else "pass"
+    state = lintmod.overall(worst)
+    if len(paths) > 1:
+        print(f"overall: {state}", file=out)
     return EXIT_FOR[state]
 
 
@@ -250,8 +253,11 @@ def cmd_audit(args, out):
 
 
 def cmd_kb(args, out):
-    written, unchanged = kbmod.build(args.root)
+    skipped = []
+    written, unchanged = kbmod.build(args.root, skipped=skipped)
     print(f"site/: {written} pages written, {unchanged} unchanged.", file=out)
+    for rel in skipped:
+        print(f"skipped {rel}: an SVG outside docs/img/ can carry script, so it is not copied.", file=out)
     print("Open site/index.html in a browser.", file=out)
     return EXIT_OK
 

@@ -20,10 +20,12 @@ from urllib.parse import urlsplit
 from . import frontmatter
 
 COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
+# A URL may hold one level of balanced parentheses, as in .../Widget_(tool).
+URL = r"(?:[^()\s]|\([^()\s]*\))+"
 INLINE_RE = re.compile(
     r"(?P<code>`[^`]+`)"
-    r"|(?P<img>!\[(?P<alt>[^\]]*)\]\((?P<src>[^)\s]+)\))"
-    r"|(?P<link>\[(?P<text>[^\]]+)\]\((?P<href>[^)\s]+)\))"
+    rf"|(?P<img>!\[(?P<alt>[^\]]*)\]\((?P<src>{URL})\))"
+    rf"|(?P<link>\[(?P<text>[^\]]+)\]\((?P<href>{URL})\))"
     r"|(?P<bold>\*\*(?P<btext>[^*]+)\*\*)"
     r"|(?P<em>(?<![\w*])\*(?P<etext>[^*\s][^*]*)\*(?![\w*]))"
 )
@@ -97,6 +99,24 @@ def _row_cells(line):
     return [c.strip().replace("\\|", "|") for c in cells[1:-1]]
 
 
+def _strip_comments(text):
+    """Drop HTML comments outside fenced code. Inside a fence, a comment is content and is shown."""
+    out, prose, fence = [], [], False
+    for line in text.splitlines(keepends=True):
+        if line.strip().startswith("```"):
+            if not fence:
+                out.append(COMMENT_RE.sub("", "".join(prose)))
+                prose = []
+            fence = not fence
+            out.append(line)
+        elif fence:
+            out.append(line)
+        else:
+            prose.append(line)
+    out.append(COMMENT_RE.sub("", "".join(prose)))
+    return "".join(out)
+
+
 def render(text):
     """Return (html_body, title). Title is the first heading, if any."""
     meta = None
@@ -105,7 +125,7 @@ def render(text):
             meta, text = frontmatter.parse(text)
         except frontmatter.FrontmatterError:
             meta = None
-    text = COMMENT_RE.sub("", text)
+    text = _strip_comments(text)
     lines = text.splitlines()
     out, title, i = [], None, 0
     if meta:

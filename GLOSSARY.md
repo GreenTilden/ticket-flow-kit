@@ -40,11 +40,11 @@ The three kinds of fact `q ingest` records. Declared: a file says so. Observed: 
 
 ## Cycle time
 
-Days from a ticket's first state history row to its `done` row.
+Days from a ticket's first state history row to its last `done` row. A reopened ticket counts to the day it closed for good. A done ticket with no `done` row uses its `closed:` date.
 
 ## Due-date adherence
 
-Whether a ticket reached `done` on or before its `due:` date.
+Whether a ticket reached `done` (its last `done` row, as for cycle time) on or before its `due:` date.
 
 ## Three-state result
 

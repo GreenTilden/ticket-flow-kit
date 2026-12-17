@@ -65,6 +65,7 @@ def detect(flows, min_len=MIN_LEN):
     recurring = {k: v for k, v in table.items() if len(v) >= 2}
     singles = sum(1 for v in table.values() if len(v) < 2)
     # Keep a shape only if no longer recurring shape contains it with the same artifacts.
+    # A shorter run inside a longer one is kept only when MORE artifacts show it: that is new evidence.
     keep = []
     for key, ev in recurring.items():
         swallowed = any(
@@ -97,6 +98,13 @@ def report(flows, errors, min_len=MIN_LEN):
         lines.append("No run of steps appears in 2 or more artifacts. Nothing is a shape yet.")
     for n, shape in enumerate(shapes, 1):
         lines.append(f"Shape {n}: {shape.label()}")
+        inner = [str(k) for k, other in enumerate(shapes, 1)
+                 if len(other.tokens) < len(shape.tokens) and _contains(shape.tokens, other.tokens)]
+        if inner:
+            which = inner[0] if len(inner) == 1 else ", ".join(inner[:-1]) + " and " + inner[-1]
+            lines.append(f"  contains shape{'s' if len(inner) > 1 else ''} {which}, "
+                         f"listed on {'their' if len(inner) > 1 else 'its'} own because more artifacts show "
+                         f"{'them' if len(inner) > 1 else 'it'}.")
         lines.append(f"  found in {len(shape.evidence)} artifacts:")
         width = max(len(a) for a in shape.artifacts)
         for name in shape.artifacts:

@@ -16,7 +16,7 @@ The PO system's team says our flow hammers them during their nightly maintenance
 
 ## What I found
 
-Their access log shows 5 retries of one lookup inside a minute. The flow declares 3. Same stacking as TKT-104 is the first guess: the connector may retry on its own under the flow's retry. Not confirmed.
+Their access log shows 5 retries of one lookup inside a minute. The flow declares 3. Open item AI-03 names the first suspect: the connector may retry on its own under the flow's retry. Not confirmed.
 
 ## What I changed
 

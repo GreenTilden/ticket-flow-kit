@@ -100,11 +100,15 @@ class ActionItem:
     line: int
 
 
-def action_items(root):
+def parse_action_items(root):
+    """Return (items, problems) without raising on a bad line. None when the file is missing.
+
+    problems is a list of (line number, message). `q audit` reports them; action_items() raises on the first.
+    """
     path = os.path.join(root, "retros", "ACTION-ITEMS.md")
-    items = []
     if not os.path.exists(path):
-        return items
+        return None, []
+    items, problems = [], []
     with open(path, encoding="utf-8") as fh:
         for n, line in enumerate(fh, 1):
             line = line.rstrip("\n")
@@ -112,16 +116,20 @@ def action_items(root):
                 continue
             m = ITEM_RE.match(line)
             if not m:
-                raise UsageError(
-                    f"retros/ACTION-ITEMS.md line {n} does not match the item format shown at the top of the file. "
-                    "Fix the line."
-                )
+                problems.append((n, f"retros/ACTION-ITEMS.md line {n} does not match the item format shown at the "
+                                    "top of the file. Fix the line."))
+                continue
             box, aid, applies, raised, closed, text = m.groups()
             if box == "x" and not closed:
-                raise UsageError(
-                    f"retros/ACTION-ITEMS.md line {n}: {aid} is checked off without 'closed by:'. "
-                    "Cite the retro that closed it."
-                )
+                problems.append((n, f"retros/ACTION-ITEMS.md line {n}: {aid} is checked off without 'closed by:'. "
+                                    "Cite the retro that closed it."))
             items.append(ActionItem(id=aid, done=box == "x", applies_to=[a.strip() for a in applies.split(",")],
                                     raised_by=raised, closed_by=closed or "", text=text.strip(), line=n))
-    return items
+    return items, problems
+
+
+def action_items(root):
+    items, problems = parse_action_items(root)
+    if problems:
+        raise UsageError(problems[0][1])
+    return items or []

@@ -20,6 +20,8 @@ A retro is a short note you write the day you close a ticket. It records what th
 
 A retro often learns something about another ticket. It does not go and change that ticket's analysis. It files an action item against that ticket, and the change happens when that ticket is open in front of you.
 
-Here is why. In an early version of this queue, a retro concluded that a unit field was "a confirmed dead end" as a cause. That line got copied straight into the analysis of two sibling tickets. The conclusion was wrong: the upstream system had changed its units. Both siblings skipped the real cause because their own notes said it was ruled out. An action item would have said "re-test this" instead of "this is settled", and it would have left a trail. [TKT-103](../tickets/TKT-103/analysis.md) shows the rule working: action item AI-02 made me re-test, and the re-test found the cause.
+Here is the failure this rule prevents. Suppose a retro decides a field is "a confirmed dead end" and pastes that line into the analysis of two sibling tickets. If the conclusion is wrong, both siblings now skip the real cause, because their own notes say it is settled. Nothing in those notes shows where the claim came from. An action item says "re-test this" instead of "this is settled", and it leaves a trail back to the retro that raised it.
+
+The sample tickets show the rule working. [TKT-103](../tickets/TKT-103/analysis.md)'s own note ruled out a unit field by its name alone. The [TKT-102 retro](TKT-102.md) doubted that note, and filed AI-02 against TKT-103 instead of editing it. When TKT-103 picked up AI-02, the re-test found the cause.
 
 See the [glossary](../GLOSSARY.md#retro) for the terms used here.

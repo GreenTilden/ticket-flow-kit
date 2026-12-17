@@ -123,6 +123,8 @@ class AuditTests(LoopCase):
         super().setUp()
         self.q.write("retros/TKT-1.md", retro_text("TKT-1"))
         self.q.write("README.md", "# R\n\n![loop](docs/loop.svg)\n\nIn words: it goes round.\n")
+        self.q.write("retros/ACTION-ITEMS.md", "# Action items\n\n"
+                     "- [ ] **AI-01** · for: TKT-2 · raised by: [TKT-1 retro](TKT-1.md) · Do a thing.\n")
         index.write(self.q.root)
 
     def states(self):
